@@ -1,7 +1,7 @@
 {
- "name": "Ossatura",
- "short_name": "Ossatura",
- "description": "Modellatore 3D low poly a scheletro per iPad",
+ "name": "Concept3D",
+ "short_name": "Concept3D",
+ "description": "Modellatore 3D low poly a sfere per iPad",
  "start_url": "./index.html",
  "scope": "./",
  "display": "standalone",

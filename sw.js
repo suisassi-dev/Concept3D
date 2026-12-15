@@ -1,6 +1,6 @@
 // Ossatura service worker — network-first, cache come riserva offline.
-const CACHE = 'ossatura-v3';
-const ASSETS = ['./', './index.html', './manifest.json', './vendor/three.module.min.js', './vendor/jsm/exporters/GLTFExporter.js',
+const CACHE = 'concept3d-v4';
+const ASSETS = ['./', './index.html', './manifest.json', './vendor/three.module.min.js', './vendor/jsm/exporters/GLTFExporter.js', './vendor/jsm/math/ConvexHull.js', './vendor/jsm/controls/TransformControls.js',
   './icons/icon-180.png', './icons/icon-192.png', './icons/icon-512.png'];
 
 // Safari rifiuta risposte "redirected" servite dal SW: ricostruiscile pulite.

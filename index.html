@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>Ossatura</title>
-<meta name="claude:search" content="Ossatura è un modellatore 3D low poly a sfere, ispirato a Dust3D e alle ZSphere di ZBrush, pensato per iPad con Apple Pencil e touch. Si disegnano sfere figlie sulla superficie di altre sfere, si spostano, scalano e ruotano catene intere, si inseriscono snodi sui collegamenti con simmetria X, e l'app genera in tempo reale una mesh low poly a quad. Esporta OBJ, GLB e STL per Blender e Godot.">
+<title>Concept3D</title>
+<meta name="claude:search" content="Concept3D è un modellatore 3D low poly a sfere, ispirato a Dust3D e alle ZSphere di ZBrush, pensato per iPad con Apple Pencil e touch. Si disegnano sfere figlie, si spostano, scalano e ruotano catene con gizmo stile Blender, simmetria su X, Y o Z, e l'app genera una mesh low poly a quad con raccordi puliti alle diramazioni. Esporta OBJ, GLB, STL e FBX con rig ricavato dallo scheletro, e tiene una libreria di progetti recenti.">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Ossatura">
+<meta name="apple-mobile-web-app-title" content="Concept3D">
 <meta name="theme-color" content="#16181d">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icons/icon-180.png">
@@ -33,25 +33,32 @@ input[type=text],input[type=number]{-webkit-user-select:text;user-select:text}
 #app{position:fixed;inset:0;display:grid;grid-template-columns:auto minmax(0,1fr) auto;grid-template-rows:auto minmax(0,1fr);padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
 #top{grid-column:1/4;display:flex;align-items:center;gap:6px;padding:6px 8px;background:var(--pan);border-bottom:1px solid var(--line);overflow-x:auto;scrollbar-width:none}
 #top::-webkit-scrollbar{display:none}
-#top .grp{display:flex;gap:2px;background:var(--bg);border-radius:12px;padding:2px;flex:none}
-#top .grp button{border:0;background:none;border-radius:10px;min-width:44px}
-#top .grp button.on{background:var(--pan2);color:var(--ink);box-shadow:inset 0 -2px 0 var(--acc)}
+.grp{display:flex;gap:2px;background:var(--bg);border-radius:12px;padding:2px;flex:none}
+.grp button{border:0;background:none;border-radius:10px;min-width:40px}
+.grp button.on{background:var(--pan2);color:var(--ink);box-shadow:inset 0 -2px 0 var(--acc)}
 #top .sp{flex:1}
-#bSym.on{background:var(--blue);border-color:var(--blue);color:#04141d}
+#symGrp button.on{box-shadow:inset 0 -2px 0 var(--blue)}
+#bSym.on{background:var(--blue);color:#04141d;box-shadow:none}
 #logo{font-weight:800;letter-spacing:-.02em;font-size:17px;padding:0 6px;flex:none;display:flex;align-items:center;gap:6px}
 #logo i{width:12px;height:12px;border-radius:50%;background:var(--acc);box-shadow:16px 0 0 -2px var(--blue)}
 #logo b{margin-left:14px}
 #tools{display:flex;flex-direction:column;gap:6px;padding:8px 6px;background:var(--pan);border-right:1px solid var(--line);overflow-y:auto}
 #tools button{width:60px;height:56px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:0;font-size:11px;position:relative;flex:none}
 #tools button kbd{position:absolute;top:3px;right:5px;font:600 9px system-ui;opacity:.55}
-#tools svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#tools svg,#gz svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 #tools hr{border:0;border-top:1px solid var(--line);width:100%;margin:2px 0}
 #view{position:relative;touch-action:none;overflow:hidden}
 #gl,#ov{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
 #ov{pointer-events:none}
 #status{position:absolute;left:10px;bottom:8px;font-size:12px;color:var(--dim);pointer-events:none;text-shadow:0 1px 2px #000}
-#tip{position:absolute;left:10px;top:8px;font-size:12.5px;color:var(--dim);pointer-events:none;max-width:70%;text-shadow:0 1px 2px #000}
-#hint{position:absolute;left:50%;top:10px;transform:translateX(-50%);background:#000c;padding:8px 14px;border-radius:10px;font-size:13px;opacity:0;transition:opacity .25s;pointer-events:none;max-width:90%;text-align:center}
+#tip{position:absolute;left:10px;top:8px;font-size:12.5px;color:var(--dim);pointer-events:none;max-width:60%;text-shadow:0 1px 2px #000}
+#gz{position:absolute;right:8px;top:8px;display:flex;gap:2px;background:#16181de6;border:1px solid var(--line);border-radius:12px;padding:2px}
+#gz button{border:0;background:none;min-width:44px;padding:0 8px;display:flex;align-items:center;gap:6px}
+#gz button.on{background:var(--pan2);box-shadow:inset 0 -2px 0 var(--acc)}
+#gz #gzOn.on{background:var(--acc);color:#1a0d04;box-shadow:none}
+#gz .m{display:none}
+#gz.act .m{display:flex}
+#hint{position:absolute;left:50%;top:54px;transform:translateX(-50%);background:#000c;padding:8px 14px;border-radius:10px;font-size:13px;opacity:0;transition:opacity .25s;pointer-events:none;max-width:90%;text-align:center}
 #hint.show{opacity:1}
 #side{width:300px;background:var(--pan);border-left:1px solid var(--line);overflow-y:auto;padding:4px 12px 40px}
 #side.hide{display:none}
@@ -73,16 +80,29 @@ input[type=text],input[type=number]{-webkit-user-select:text;user-select:text}
 .chk input{width:20px;height:20px;accent-color:var(--acc)}
 .help{font-size:12.5px;color:var(--dim);line-height:1.5}
 .help b{color:var(--ink);font-weight:600}
-.pop{position:fixed;z-index:20;background:var(--pan);border:1px solid var(--line);border-radius:14px;padding:8px;box-shadow:0 12px 40px #0009;display:none;min-width:240px;max-width:min(320px,94vw)}
+.pop{position:fixed;z-index:20;background:var(--pan);border:1px solid var(--line);border-radius:14px;padding:8px;box-shadow:0 12px 40px #0009;display:none;min-width:250px;max-width:min(330px,94vw);max-height:80vh;overflow:auto}
 .pop.open{display:block}
 .pop button{display:block;width:100%;text-align:left;margin:3px 0;background:none;border-color:transparent}
 .pop button:hover{background:var(--pan2)}
 .pop .sep{border-top:1px solid var(--line);margin:6px 0}
+.pop .row button{display:flex;justify-content:center;background:var(--pan2);border-color:var(--line)}
+.modal{position:fixed;inset:0;z-index:30;background:#000b;display:flex;align-items:center;justify-content:center;padding:16px}
+.modal[hidden]{display:none}
+.card{background:var(--pan);border:1px solid var(--line);border-radius:16px;padding:16px;width:min(560px,100%);max-height:88vh;overflow:auto}
+.card h2{font-size:18px;margin:0 0 10px}
+#libGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px}
+.lp{background:var(--bg);border:1px solid var(--line);border-radius:12px;overflow:hidden;display:flex;flex-direction:column}
+.lp.cur{border-color:var(--acc)}
+.lp img,.lp .noimg{width:100%;aspect-ratio:4/3;object-fit:cover;background:#1b1e24;display:block}
+.lp .t{padding:6px 8px 0;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lp .d{padding:0 8px;font-size:11.5px;color:var(--dim)}
+.lp .a{display:flex;gap:4px;padding:6px}
+.lp .a button{flex:1;min-height:38px;padding:0 4px;font-size:12px}
 @media (max-width:820px){#side{position:absolute;right:0;top:0;bottom:0;z-index:10;box-shadow:-10px 0 30px #0008}#app{grid-template-columns:auto minmax(0,1fr)}#top{grid-column:1/3}}
 </style>
 <div id="app">
  <div id="top">
-  <div id="logo"><i></i><b>Ossatura</b></div>
+  <div id="logo"><i></i><b>Concept3D</b></div>
   <div class="grp" id="views">
    <button data-v="persp" class="on" title="Prospettiva (1)">3D</button>
    <button data-v="front" title="Fronte (2)">Fronte</button>
@@ -93,7 +113,10 @@ input[type=text],input[type=number]{-webkit-user-select:text;user-select:text}
    <button id="bUndo" title="Annulla (tap a due dita)">↶</button>
    <button id="bRedo" title="Ripeti (tap a tre dita)">↷</button>
   </div>
-  <button id="bSym" title="Simmetria X (X)">Simm. X</button>
+  <div class="grp" id="symGrp">
+   <button id="bSym" title="Simmetria (X)">Simm.</button>
+   <button data-ax="0" title="Asse X">X</button><button data-ax="1" title="Asse Y">Y</button><button data-ax="2" title="Asse Z">Z</button>
+  </div>
   <div class="grp" id="disp">
    <button data-d="spheres" title="Anteprima sfere (A)">Sfere</button>
    <button data-d="mesh" title="Anteprima mesh (A)">Mesh</button>
@@ -120,13 +143,19 @@ input[type=text],input[type=number]{-webkit-user-select:text;user-select:text}
   <button data-t="link" title="Collega nodi (C)"><kbd>C</kbd><svg viewBox="0 0 24 24"><circle cx="6" cy="17" r="3"/><circle cx="18" cy="7" r="3"/><path d="M8.5 15l7-6"/></svg>Collega</button>
   <button data-t="erase" title="Elimina (Alt+clic in Disegna)"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>Elimina</button>
   <hr>
-  <button id="bDetach" title="Nuova catena: deseleziona (Esc)"><svg viewBox="0 0 24 24"><circle cx="7" cy="12" r="3"/><path d="M10 12h3M17 8v8M13 12h8"/></svg>Stacca</button>
+  <button id="bDetach" title="Deseleziona (Esc)"><svg viewBox="0 0 24 24"><circle cx="7" cy="12" r="3"/><path d="M10 12h3M17 8v8M13 12h8"/></svg>Stacca</button>
  </div>
 
  <div id="view">
   <canvas id="gl"></canvas>
   <canvas id="ov"></canvas>
   <div id="tip"></div>
+  <div id="gz">
+   <button id="gzOn" title="Gizmo (G)"><svg viewBox="0 0 24 24"><path d="M12 12V4M12 12l7 4M12 12l-7 4"/><circle cx="12" cy="12" r="2"/></svg>Gizmo</button>
+   <button class="m" data-gm="translate" title="Posizione"><svg viewBox="0 0 24 24"><path d="M12 3v18M3 12h18M12 3l-3 3M12 3l3 3M21 12l-3-3M21 12l-3 3"/></svg></button>
+   <button class="m" data-gm="rotate" title="Rotazione"><svg viewBox="0 0 24 24"><path d="M19 12a7 7 0 1 1-2.1-5"/><path d="M17 3v4h-4"/></svg></button>
+   <button class="m" data-gm="scale" title="Scala"><svg viewBox="0 0 24 24"><rect x="4" y="10" width="10" height="10"/><path d="M14 10l6-6M15 4h5v5"/></svg></button>
+  </div>
   <div id="status"></div>
   <div id="hint"></div>
  </div>
@@ -136,20 +165,26 @@ input[type=text],input[type=number]{-webkit-user-select:text;user-select:text}
   <div id="parts"></div>
   <div class="row btns"><button id="pAdd">+ Parte</button><button id="pDup">Duplica</button><button id="pDel">Elimina</button></div>
 
+  <h3>Selezione</h3>
+  <div class="row btns"><button id="sChain" title="Sfera selezionata e tutti i figli (doppio tap su una sfera)">Catena</button><button id="sPart">Parte</button><button id="sAll">Tutto</button><button id="sNone">Nessuna</button></div>
+  <div class="row btns"><button id="sMirror" title="Riflette la selezione rispetto al piano di simmetria">Rifletti</button><button id="sSym" title="Crea le sfere mancanti sul lato opposto">Simmetrizza</button></div>
+  <label class="chk"><input type="checkbox" id="oKids"> Sposta trascina anche i figli</label>
+  <div class="help" id="selInfo"></div>
+
   <h3>Parte selezionata</h3>
   <div class="row"><label>Nome</label><input type="text" id="pName"></div>
-  <div class="row"><label>Colore</label><input type="color" id="pColor"><label class="chk" style="width:auto" title="Clona l'intera parte specchiata (per parti separate dal corpo)"><input type="checkbox" id="pMirror"> Clona specchiata</label></div>
+  <div class="row"><label>Colore</label><input type="color" id="pColor"><label class="chk" style="width:auto" title="Clona l'intera parte specchiata su X"><input type="checkbox" id="pMirror"> Clona specchiata</label></div>
   <div class="row"><label>Lati</label><input type="range" id="pSides" min="3" max="12" step="1"><span class="v" id="pSidesV"></span></div>
   <div class="row"><label>Rotazione</label><input type="range" id="pRot" min="0" max="1" step="0.05"><span class="v" id="pRotV"></span></div>
   <div class="row"><label>Suddivisioni</label><input type="range" id="pSegs" min="1" max="4" step="1"><span class="v" id="pSegsV"></span></div>
   <div class="row"><label>Estremità</label><select id="pCap"><option value="tip">Punta</option><option value="round">Tonda</option><option value="flat">Piatta</option></select></div>
-  <div class="row btns"><button id="pFlip">Inverti X</button><button id="pCenter">Centra su X=0</button></div>
+  <div class="row btns"><button id="pCenter">Centra sull'asse</button></div>
 
   <h3>Sfera selezionata</h3>
   <div id="nodeBox">
    <div class="row"><label>Raggio</label><input type="range" id="nR" min="0.01" max="1" step="0.005"><input type="number" id="nRn" step="0.01" min="0.005" style="width:86px;flex:none"></div>
    <div class="xyz"><input type="number" id="nX" step="0.01" aria-label="X"><input type="number" id="nY" step="0.01" aria-label="Y"><input type="number" id="nZ" step="0.01" aria-label="Z"></div>
-   <div class="row btns"><button id="nZero">X = 0</button><button id="nRoot">Rendi radice</button><button id="nDel">Elimina</button></div>
+   <div class="row btns"><button id="nZero">Sull'asse</button><button id="nRoot">Rendi radice</button><button id="nDel">Elimina</button></div>
   </div>
   <div id="nodeNone" class="help">Nessuna sfera selezionata.</div>
 
@@ -162,30 +197,33 @@ input[type=text],input[type=number]{-webkit-user-select:text;user-select:text}
 
   <h3>Come funziona</h3>
   <div class="help">
-   <b>Disegna (Q)</b>: premi su una sfera e trascina, nasce una sfera figlia sulla sua superficie e il trascinamento ne decide la grandezza. Tocca un <b>collegamento</b> (il rombo a metà) per inserire uno snodo, e trascinando lo sposti subito. Nel vuoto crea una sfera libera.<br>
-   <b>Sposta (W)</b>: sfera = solo lei; collegamento = tutta la catena figlia; mesh = tutta la parte.<br>
-   <b>Scala (E)</b>: sfera = raggio; collegamento = tutta la catena figlia.<br>
-   <b>Ruota (R)</b>: collegamento o sfera = ruota la catena figlia attorno al genitore, nel piano della vista (posa).<br>
-   <b>Traccia (T)</b>: un tratto di Pencil crea una catena intera, con lo spessore dato dalla pressione.<br>
-   <b>Simm. X</b>: ogni operazione viene replicata sulla sfera gemella; le sfere sul centro restano sul centro.<br>
-   <b>1 dito</b> ruota/sposta la vista, <b>2 dita</b> zoom e pan, <b>tap a 2 dita</b> annulla, <b>a 3 dita</b> ripete.<br>
-   Tastiera: Q W E R T C, X simmetria, A sfere/mesh, 1–4 viste, F inquadra, Alt+clic elimina.
+   <b>Disegna (Q)</b>: premi su una sfera e trascina, nasce una figlia sulla sua superficie. Rombo sul collegamento = snodo. Nel vuoto = sfera libera.<br>
+   <b>Sposta (W)</b>: sfera = lei e i suoi figli (opzione sopra; Alt inverte); collegamento = catena figlia; mesh = parte intera; sfera della selezione = tutta la selezione.<br>
+   <b>Scala (E)</b> e <b>Ruota (R)</b>: sfera, collegamento o selezione.<br>
+   <b>Doppio tap</b> su una sfera seleziona la sua catena.<br>
+   <b>Gizmo (G)</b>: frecce, anelli e cubetti come in Blender sulla selezione; spento si lavora a mano libera.<br>
+   <b>Simm.</b> con asse X, Y o Z: ogni operazione si ripete sulla sfera gemella.<br>
+   <b>1 dito</b> ruota/sposta la vista, <b>2 dita</b> zoom e pan, <b>tap a 2 dita</b> annulla, <b>a 3 dita</b> ripete.
   </div>
  </div>
 </div>
 
 <div class="pop" id="popFile">
+ <div class="row"><label>Progetto</label><input type="text" id="projName"></div>
+ <button data-a="library">Progetti recenti…</button>
  <button data-a="new">Nuovo progetto</button>
- <button data-a="example">Carica esempio</button>
+ <button data-a="example">Nuovo da esempio</button>
  <div class="sep"></div>
- <button data-a="open">Apri progetto (.json)…</button>
- <button data-a="save">Salva progetto (.json)</button>
+ <button data-a="open">Apri da File (.json)…</button>
+ <button data-a="save">Salva in File (.json)</button>
  <div class="sep"></div>
+ <button data-a="fbx">Esporta FBX con rig (Blender, Godot)</button>
+ <button data-a="glbrig">Esporta GLB con rig</button>
+ <button data-a="glb">Esporta GLB solo mesh</button>
  <button data-a="obj">Esporta OBJ (quad, per Blender)</button>
- <button data-a="glb">Esporta GLB (per Godot / three.js)</button>
  <button data-a="stl">Esporta STL</button>
  <div class="sep"></div>
- <label class="chk" style="padding:0 12px"><input type="checkbox" id="xFlat" checked> GLB con normali piatte</label>
+ <label class="chk" style="padding:0 12px"><input type="checkbox" id="xFlat" checked> Normali piatte (GLB / FBX)</label>
 </div>
 
 <div class="pop" id="popRef">
@@ -198,10 +236,24 @@ input[type=text],input[type=number]{-webkit-user-select:text;user-select:text}
  <div class="row"><label>Sposta X/Z</label><input type="range" id="rOx" min="-2" max="2" step="0.01"></div>
 </div>
 
+<div class="modal" id="lib" hidden><div class="card">
+ <div class="row" style="justify-content:space-between"><h2 style="margin:0">Progetti recenti</h2><button id="libClose">Chiudi</button></div>
+ <div class="help" style="margin:4px 0 12px">Salvati automaticamente dentro l'app su questo dispositivo. Per una copia nella cartella File usa “Salva in File”.</div>
+ <div id="libGrid"></div>
+</div></div>
+
+<div class="modal" id="sheet" hidden><div class="card">
+ <h2>File pronto</h2>
+ <div id="shName" style="font-weight:600;word-break:break-all"></div>
+ <div id="shSize" class="help" style="margin-bottom:12px"></div>
+ <div class="row btns"><button id="shShare" class="on">Condividi / Salva in File</button><button id="shDl">Scarica</button><button id="shClose">Chiudi</button></div>
+ <div class="help" style="margin-top:8px">Su iPad: Condividi → <b>Salva in File</b> → scegli la cartella (es. Concept3D). Da lì puoi anche aprirlo in Nomad, Blender o un'altra app.</div>
+</div></div>
+
 <input type="file" id="fileIn" accept=".json,application/json" hidden>
 <input type="file" id="imgIn" accept="image/*" hidden>
 
-<div id="err" hidden><div><b>Ossatura non è partita correttamente</b><pre id="errMsg"></pre>
+<div id="err" hidden><div><b>Concept3D non è partita correttamente</b><pre id="errMsg"></pre>
 <button id="errReset">Svuota cache e ricarica</button> <button onclick="location.reload()">Ricarica</button></div></div>
 <style>#err{position:fixed;inset:0;z-index:99;background:#000d;display:flex;align-items:center;justify-content:center;padding:20px}#err[hidden]{display:none}
 #err>div{background:var(--pan);border:1px solid var(--line);border-radius:14px;padding:18px;max-width:560px}#err pre{white-space:pre-wrap;font-size:12px;color:#ffb08a;max-height:40vh;overflow:auto;-webkit-user-select:text;user-select:text}</style>
@@ -226,28 +278,32 @@ input[type=text],input[type=number]{-webkit-user-select:text;user-select:text}
 </script>
 <script type="module">
 import * as THREE from 'three';
+import { ConvexHull } from 'three/addons/math/ConvexHull.js';
+import { TransformControls } from 'three/addons/controls/TransformControls.js';
 {
-const VERSION = '3';
+const VERSION = '4';
 const V3 = THREE.Vector3;
 const $ = s => document.querySelector(s);
 const view = $('#view'), canvas = $('#gl'), ov = $('#ov'), octx = ov.getContext('2d');
 const PALETTE = ['#d9a066','#7fb3d5','#9bc97a','#e0857a','#b99be0','#f0d27a','#6fcfae','#e5a06b'];
 const clamp = (v,a,b) => Math.max(a, Math.min(b, v));
 const r4 = v => +v.toFixed(4);
+const AX = ['x','y','z'];
 
-/* ---------- storage ---------- */
+/* ---------- storage (keys kept from Ossatura so saved work survives the rename) ---------- */
 const LS = {
   get(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } },
   set(k,v){ try{ localStorage.setItem(k,v); return true; }catch(e){ return false; } }
 };
-const opts = Object.assign({inputMode:'auto', pressure:true, baseR:0.1, spacing:1.2, simplify:true, skeleton:true, wire:true, flat:true, sym:true, disp:'mesh'},
+const opts = Object.assign({inputMode:'auto', pressure:true, baseR:0.1, spacing:1.2, simplify:true, skeleton:true, wire:true, flat:true, sym:true, symAxis:0, disp:'mesh', moveKids:true, gizmo:false, gmode:'translate'},
   JSON.parse(LS.get('ossatura.opts') || '{}'));
 const saveOpts = () => LS.set('ossatura.opts', JSON.stringify(opts));
+const sa = () => AX[opts.symAxis|0];
 
 /* ---------- state ---------- */
 let S = {parts:[], nodes:[], edges:[], nextId:1};
 const NM = new Map();
-const sel = {node:null, part:null, mir:false};
+const sel = {node:null, part:null, mir:false, set:new Set()};
 let tool = 'draw', connectFrom = null, penSeen = false;
 const undoStack = [], redoStack = [];
 
@@ -256,6 +312,7 @@ const snapState = () => JSON.stringify({parts:S.parts, nodes:S.nodes, edges:S.ed
 function pushUndo(){ undoStack.push(snapState()); if(undoStack.length > 150) undoStack.shift(); redoStack.length = 0; updUndo(); }
 function restore(js){ const o = JSON.parse(js); S = {parts:o.parts||[], nodes:o.nodes||[], edges:o.edges||[], nextId:o.nextId||1}; reindex();
   if(sel.node && !NM.has(sel.node)) sel.node = null;
+  for(const id of [...sel.set]) if(!NM.has(id)) sel.set.delete(id);
   if(sel.part && !S.parts.find(p=>p.id===sel.part)) sel.part = S.parts[0]?.id ?? null;
   if(connectFrom && !NM.has(connectFrom)) connectFrom = null;
   changed(); }
@@ -263,8 +320,9 @@ function undo(){ if(!undoStack.length) return; redoStack.push(snapState()); rest
 function redo(){ if(!redoStack.length) return; undoStack.push(snapState()); restore(redoStack.pop()); hint('Ripetuto'); updUndo(); }
 function updUndo(){ $('#bUndo').disabled = !undoStack.length; $('#bRedo').disabled = !redoStack.length; }
 
-let meshDirty = true, needs = true, saveT = 0;
-function changed(){ meshDirty = true; needs = true; clearTimeout(saveT); saveT = setTimeout(()=>LS.set('ossatura.project', snapState()), 400); updPanel(); }
+let meshDirty = true, needs = true, saveT = 0, libT = 0, thumbWanted = false;
+function changed(){ meshDirty = true; needs = true; clearTimeout(saveT); saveT = setTimeout(()=>LS.set('ossatura.project', snapState()), 400);
+  clearTimeout(libT); libT = setTimeout(()=>{ thumbWanted = true; needs = true; }, 1500); updPanel(); placeGizmo(); }
 const redraw = () => { needs = true; };
 
 function partById(id){ return S.parts.find(p=>p.id===id); }
@@ -275,14 +333,18 @@ const hasEdge = (a,b) => S.edges.some(e => (e[0]===a&&e[1]===b)||(e[0]===b&&e[1]
 function addEdge(a,b){ if(a!==b && !hasEdge(a,b)) S.edges.push([a,b]); }
 function delEdge(a,b){ S.edges = S.edges.filter(e => !((e[0]===a&&e[1]===b)||(e[0]===b&&e[1]===a))); }
 function neighbors(id){ const r=[]; for(const e of S.edges){ if(e[0]===id) r.push(e[1]); else if(e[1]===id) r.push(e[0]); } return r; }
-function delNode(id){ S.nodes = S.nodes.filter(n=>n.id!==id); S.edges = S.edges.filter(e=>e[0]!==id&&e[1]!==id); NM.delete(id);
+function delNode(id){ S.nodes = S.nodes.filter(n=>n.id!==id); S.edges = S.edges.filter(e=>e[0]!==id&&e[1]!==id); NM.delete(id); sel.set.delete(id);
   if(sel.node===id) sel.node=null; if(connectFrom===id) connectFrom=null; }
 function mergeNode(src, dst){ for(const nb of neighbors(src)) if(nb!==dst) addEdge(nb, dst); delNode(src); }
 function component(id){ const seen=new Set([id]), st=[id]; while(st.length){ for(const nb of neighbors(st.pop())) if(!seen.has(nb)){ seen.add(nb); st.push(nb);} } return seen; }
-function selectNode(id, mir=false){ sel.node = id; sel.mir = !!mir; if(id!=null){ const n=NM.get(id); if(n) sel.part = n.part; } updPanel(); redraw(); }
+function selectNode(id, mir=false, keepSet=false){ sel.node = id; sel.mir = !!mir; if(!keepSet){ sel.set.clear(); if(id!=null) sel.set.add(id); }
+  if(id!=null){ const n=NM.get(id); if(n) sel.part = n.part; } updPanel(); placeGizmo(); meshDirty = opts.disp==='spheres' || meshDirty; redraw(); }
+function selectSet(ids, primary=null){ sel.set = new Set(ids); sel.node = primary; if(primary!=null) sel.part = NM.get(primary)?.part ?? sel.part; updPanel(); placeGizmo(); if(opts.disp==='spheres') meshDirty = true; redraw(); }
 function currentPart(){ let p = partById(sel.part); if(!p){ p = S.parts[0] || addPart(); sel.part = p.id; } return p; }
+const pos = n => new V3(n.x, n.y, n.z);
+const setPos = (n, p) => { n.x = r4(p.x); n.y = r4(p.y); n.z = r4(p.z); };
 
-/* ---------- hierarchy (ZSphere-style parent/child, derived from the graph) ---------- */
+/* ---------- hierarchy ---------- */
 function tree(){
   const parent = new Map(), depth = new Map();
   for(const n of S.nodes){ if(depth.has(n.id)) continue;
@@ -291,21 +353,20 @@ function tree(){
     while(q.length){ const c = q.shift(); for(const nb of neighbors(c)) if(!depth.has(nb)){ depth.set(nb, depth.get(c)+1); parent.set(nb, c); q.push(nb); } } }
   return {parent, depth};
 }
-// nodes reachable from `start` without passing through `block`
 function subtree(start, block){ const seen = new Set([start]), st = [start];
   while(st.length){ for(const nb of neighbors(st.pop())) if(nb!==block && !seen.has(nb)){ seen.add(nb); st.push(nb); } } return seen; }
 function descendants(id){ const t = tree(), out = new Set(); for(const nb of neighbors(id)) if(nb!==t.parent.get(id)) for(const x of subtree(nb, id)) out.add(x); out.delete(id); return out; }
-function childSide(a, b){ const t = tree(); return (t.depth.get(b) ?? 0) >= (t.depth.get(a) ?? 0) ? [a, b] : [b, a]; } // [parent, child]
+function childSide(a, b){ const t = tree(); return (t.depth.get(b) ?? 0) >= (t.depth.get(a) ?? 0) ? [a, b] : [b, a]; }
 
-/* ---------- symmetry (twins) ---------- */
+/* ---------- symmetry on a chosen axis (twins) ---------- */
 const symOn = part => opts.sym && part && !part.mirror;
-const centered = n => Math.abs(n.x) < 1e-4;
-function twinOf(n){ if(!n || centered(n)) return null;
-  for(const m of S.nodes) if(m!==n && m.part===n.part && Math.abs(m.x+n.x)<2e-3 && Math.abs(m.y-n.y)<2e-3 && Math.abs(m.z-n.z)<2e-3) return m; return null; }
+const centered = n => Math.abs(n[sa()]) < 1e-4;
+const mirrorV = v => { const o = new V3(v.x, v.y, v.z); o[sa()] = -o[sa()]; return o; };
+function twinOf(n){ if(!n || centered(n)) return null; const a = sa(), b = AX.filter(k=>k!==a);
+  for(const m of S.nodes) if(m!==n && m.part===n.part && Math.abs(m[a]+n[a])<2e-3 && Math.abs(m[b[0]]-n[b[0]])<2e-3 && Math.abs(m[b[1]]-n[b[1]])<2e-3) return m; return null; }
 function twinMap(ids){ const set = new Set(ids), m = new Map();
   for(const id of set){ const n = NM.get(id); if(!n || !symOn(partById(n.part))) continue; const t = twinOf(n); if(t && !set.has(t.id)) m.set(id, t.id); } return m; }
-function syncTwins(map){ for(const [a,b] of map){ const n = NM.get(a), t = NM.get(b); if(!n||!t) continue; t.x = r4(-n.x); t.y = n.y; t.z = n.z; t.r = n.r; } }
-// partner node to connect a twin to: the twin of `id`, or `id` itself if it sits on the centre
+function syncTwins(map){ const a = sa(); for(const [i,j] of map){ const n = NM.get(i), t = NM.get(j); if(!n||!t) continue; t.x = n.x; t.y = n.y; t.z = n.z; t[a] = r4(-n[a]); t.r = n.r; } }
 function twinAnchor(id){ const n = NM.get(id); if(!n) return null; if(centered(n)) return n.id; return twinOf(n)?.id ?? null; }
 
 /* ---------- three ---------- */
@@ -361,10 +422,16 @@ function updateCamera(){
   act.updateMatrixWorld(); act.getWorldDirection(fwd);
   refMesh.front.visible = cam.view==='front' && !!refs.front;
   refMesh.side.visible = cam.view==='side' && !!refs.side;
+  if(gizmo) gizmo.camera = act;
 }
 function setView(v){ cam.view = v; for(const b of document.querySelectorAll('#views button')) b.classList.toggle('on', b.dataset.v===v); redraw(); }
 
-/* ---------- mesh generation (skeleton sweep) ---------- */
+/* ---------- mesh generation ----------
+   Chains between branch nodes become quad tubes. At a branch node (3+ links) every tube ends
+   with a ring lying on the node's sphere; the rings are joined by the convex hull of
+   ring vertices plus a few sphere samples, with the ring discs cut out. Result: one closed,
+   connected skin around the junction instead of tubes pushed inside each other. */
+const HUBDBG = [];
 function buildPart(part){
   const out = {pos:[], faces:[], triSplit:0};
   const nodes = S.nodes.filter(n=>n.part===part.id);
@@ -383,9 +450,9 @@ function buildPart(part){
   }
   const addFc = (idx, c) => addF(idx, cen(idx).sub(c));
   const P = id => { const n = NM.get(id); return new V3(n.x, n.y, n.z); };
+  const deg = id => adj.get(id).length;
 
-  for(const n of nodes){ if(adj.get(n.id).length) continue;
-    const c = P(n.id), r = n.r, lat = Math.max(2, Math.round(sides/2)), rings = [];
+  function sphere(c, r){ const lat = Math.max(2, Math.round(sides/2)), rings = [];
     const top = addV(new V3(c.x, c.y+r, c.z)), bot = addV(new V3(c.x, c.y-r, c.z));
     for(let j=1;j<lat;j++){ const ph=j*Math.PI/lat, ring=[];
       for(let k=0;k<sides;k++){ const a=rot0+k*TAU/sides; ring.push(addV(new V3(c.x+r*Math.sin(ph)*Math.cos(a), c.y+r*Math.cos(ph), c.z+r*Math.sin(ph)*Math.sin(a)))); }
@@ -393,25 +460,39 @@ function buildPart(part){
     for(let k=0;k<sides;k++){ const k2=(k+1)%sides;
       addFc([top, rings[0][k], rings[0][k2]], c);
       for(let j=0;j<rings.length-1;j++) addFc([rings[j][k], rings[j][k2], rings[j+1][k2], rings[j+1][k]], c);
-      addFc([bot, rings[rings.length-1][k2], rings[rings.length-1][k]], c); }
-  }
+      addFc([bot, rings[rings.length-1][k2], rings[rings.length-1][k]], c); } }
 
-  const pair = new Map();
-  for(const n of nodes){ const nb = adj.get(n.id); if(nb.length < 3) continue;
-    const c = P(n.id), d = nb.map(id => P(id).sub(c).normalize());
-    let best = 2, bi = 0, bj = 1;
-    for(let i=0;i<nb.length;i++) for(let j=i+1;j<nb.length;j++){ const v = d[i].dot(d[j]); if(v<best){ best=v; bi=i; bj=j; } }
-    pair.set(n.id, [nb[bi], nb[bj]]); }
-  const nextOf = (prev, cur) => { const nb = adj.get(cur); if(nb.length===2) return nb[0]===prev ? nb[1] : nb[0];
-    const p = pair.get(cur); if(p){ if(p[0]===prev) return p[1]; if(p[1]===prev) return p[0]; } return null; };
+  for(const n of nodes) if(!deg(n.id)) sphere(P(n.id), n.r);
+
+  // branch hubs: a cap (ring) per link on the node sphere, caps kept apart
+  const hubs = new Map();
+  for(const n of nodes){ if(deg(n.id) < 3) continue;
+    const c = P(n.id), R = n.r;
+    const items = adj.get(n.id).map(id => { const d = P(id).sub(c), L = d.length();
+      const rr = Math.min(R*0.92, (R + NM.get(id).r)*0.5*0.95);
+      return {id, L, dir: L>1e-6 ? d.divideScalar(L) : new V3(0,1,0), th: Math.asin(clamp(rr/R, 0.08, 0.92))}; });
+    for(let it=0; it<8; it++){ let ok = true;
+      for(let i=0;i<items.length;i++) for(let j=i+1;j<items.length;j++){
+        const a = Math.acos(clamp(items[i].dir.dot(items[j].dir), -1, 1)), lim = a*0.78, s = items[i].th + items[j].th;
+        if(s > lim){ ok = false; const f = lim/s; items[i].th *= f; items[j].th *= f; } }
+      if(ok) break; }
+    for(const it of items){ it.h = R*Math.cos(it.th); it.rr = R*Math.sin(it.th); }
+    hubs.set(n.id, {id:n.id, c, R, items:new Map(items.map(i=>[i.id, i])), rings:[], fail: items.some(i => i.th < 0.05)}); }
+  for(const hub of hubs.values()) for(const it of hub.items.values()){
+    const other = hubs.get(it.id); if(!other && deg(it.id)!==1) continue; // deg-2 neighbours inside the sphere are absorbed by the tube
+    const need = it.h + (other ? other.items.get(hub.id).h : NM.get(it.id).r*0.3) + hub.R*0.03;
+    if(it.L < need) hub.fail = true; }
+  for(const hub of hubs.values()) if(hub.fail) sphere(hub.c, hub.R*0.98);
+  const endType = id => deg(id)===1 ? 'cap' : (hubs.get(id)?.fail ? 'joint' : 'hub');
+
+  const nextOf = (prev, cur) => { const nb = adj.get(cur); return nb.length===2 ? (nb[0]===prev ? nb[1] : nb[0]) : null; };
   const ek = (a,b) => a<b ? a+'_'+b : b+'_'+a, used = new Set();
-  const endType = id => adj.get(id).length===1 ? 'cap' : 'joint';
   function walk(start, first){
     const seq=[start]; let prev=start, cur=first; used.add(ek(start,first));
     for(;;){ seq.push(cur); const nx = nextOf(prev, cur); if(nx==null) break; const k = ek(cur,nx); if(used.has(k)) break; used.add(k); prev=cur; cur=nx; }
     return seq; }
-  for(const n of nodes){ const nb = adj.get(n.id); if(nb.length===2) continue;
-    for(const m of nb){ if(used.has(ek(n.id,m))) continue; const p = pair.get(n.id); if(p && p.includes(m)) continue;
+  for(const n of nodes){ if(deg(n.id)===2 || !deg(n.id)) continue;
+    for(const m of adj.get(n.id)){ if(used.has(ek(n.id,m))) continue;
       const seq = walk(n.id, m); tube(seq, false, endType(seq[0]), endType(seq[seq.length-1])); } }
   for(const [a,b] of S.edges){ if(!adj.has(a) || !adj.has(b) || used.has(ek(a,b))) continue;
     const seq = walk(a, b);
@@ -419,7 +500,17 @@ function buildPart(part){
 
   function tube(seq, closed, sType, eType){
     let pts = seq.map(id => ({p:P(id), r:NM.get(id).r}));
-    if(!closed){ if(sType==='joint') pts[0].r *= 0.85; if(eType==='joint') pts[pts.length-1].r *= 0.85; }
+    let hs = null, he = null;
+    if(!closed){
+      if(sType==='joint') pts[0].r *= 0.85;
+      if(eType==='joint') pts[pts.length-1].r *= 0.85;
+      if(sType==='hub'){ const hub = hubs.get(seq[0]), it = hub.items.get(seq[1]); hs = {hub, it};
+        pts[0] = {p: hub.c.clone().addScaledVector(it.dir, it.h), r: it.rr};
+        while(pts.length > 2 && pts[1].p.clone().sub(hub.c).dot(it.dir) < it.h + 0.3*pts[1].r) pts.splice(1,1); }
+      if(eType==='hub'){ const L = seq.length, hub = hubs.get(seq[L-1]), it = hub.items.get(seq[L-2]); he = {hub, it};
+        pts[pts.length-1] = {p: hub.c.clone().addScaledVector(it.dir, it.h), r: it.rr};
+        while(pts.length > 2 && pts[pts.length-2].p.clone().sub(hub.c).dot(it.dir) < it.h + 0.3*pts[pts.length-2].r) pts.splice(pts.length-2,1); }
+    }
     const segs = clamp(part.segs|0, 1, 6);
     if(segs > 1){ const n = pts.length, res = [];
       const g = i => closed ? pts[((i%n)+n)%n] : pts[clamp(i,0,n-1)];
@@ -427,7 +518,7 @@ function buildPart(part){
       const last = closed ? n : n-1;
       for(let i=0;i<last;i++){ const A=g(i-1),B=g(i),C=g(i+1),D=g(i+2);
         for(let s=0;s<segs;s++){ const t=s/segs;
-          res.push({p:new V3(cr(A.p.x,B.p.x,C.p.x,D.p.x,t), cr(A.p.y,B.p.y,C.p.y,D.p.y,t), cr(A.p.z,B.p.z,C.p.z,D.p.z,t)), r:Math.max(0.004, cr(A.r,B.r,C.r,D.r,t))}); } }
+          res.push(s===0 ? B : {p:new V3(cr(A.p.x,B.p.x,C.p.x,D.p.x,t), cr(A.p.y,B.p.y,C.p.y,D.p.y,t), cr(A.p.z,B.p.z,C.p.z,D.p.z,t)), r:Math.max(0.004, cr(A.r,B.r,C.r,D.r,t))}); } }
       if(!closed) res.push(pts[n-1]);
       pts = res; }
     const m = pts.length, T = [], mit = [];
@@ -440,6 +531,8 @@ function buildPart(part){
       T.push(t.normalize());
       mit.push(din && dout ? 1/Math.max(0.6, Math.sqrt(Math.max(0,(1+din.dot(dout))/2))) : 1);
     }
+    if(hs) T[0].copy(hs.it.dir);
+    if(he) T[m-1].copy(he.it.dir).negate();
     const up = Math.abs(T[0].y) < 0.95 ? new V3(0,1,0) : new V3(0,0,1);
     const N = [up.clone().sub(T[0].clone().multiplyScalar(up.dot(T[0]))).normalize()];
     const q = new THREE.Quaternion();
@@ -449,16 +542,26 @@ function buildPart(part){
     if(closed){ q.setFromUnitVectors(T[m-1], T[0]); const ne = N[m-1].clone().applyQuaternion(q);
       twist = Math.atan2(ne.clone().cross(N[0]).dot(T[0]), ne.dot(N[0])); }
     const rings = [];
-    for(let i=0;i<m;i++){ const B = new V3().crossVectors(T[i], N[i]), r = pts[i].r*mit[i], tw = closed ? twist*i/m : 0, ring = [];
-      for(let k=0;k<sides;k++){ const a = rot0 + tw + k*TAU/sides;
-        ring.push(addV(pts[i].p.clone().addScaledVector(N[i], Math.cos(a)*r).addScaledVector(B, Math.sin(a)*r))); }
-      rings.push(ring); }
-    const sc = closed ? m : m-1;
+    for(let i=0;i<m;i++){ const B = new V3().crossVectors(T[i], N[i]), tw = closed ? twist*i/m : 0, ring = [];
+      const hb = i===0 ? hs : i===m-1 ? he : null;
+      for(let k=0;k<sides;k++){ const a = rot0 + tw + k*TAU/sides, rad = N[i].clone().multiplyScalar(Math.cos(a)).addScaledVector(B, Math.sin(a));
+        if(hb){ // exactly on the hub sphere; tiny alternating offset breaks coplanarity for the hull
+          const th = hb.it.th + ((k&1) ? 0.004 : -0.004) + k*1e-4;
+          ring.push(addV(hb.hub.c.clone().addScaledVector(hb.it.dir, hb.hub.R*Math.cos(th)).addScaledVector(rad, hb.hub.R*Math.sin(th)))); }
+        else ring.push(addV(pts[i].p.clone().addScaledVector(rad, pts[i].r*mit[i]))); }
+      rings.push(ring);
+      if(hb) hb.hub.rings.push(ring); }
+    // one orientation for the whole tube (majority vote), so tight bends can't flip single quads
+    const sc = closed ? m : m-1, quads = []; let vote = 0;
     for(let i=0;i<sc;i++){ const j=(i+1)%m, mid = pts[i].p.clone().add(pts[j].p).multiplyScalar(0.5);
-      for(let k=0;k<sides;k++){ const k2=(k+1)%sides; addFc([rings[i][k], rings[i][k2], rings[j][k2], rings[j][k]], mid); } }
+      for(let k=0;k<sides;k++){ const k2=(k+1)%sides, f = [rings[i][k], rings[i][k2], rings[j][k2], rings[j][k]];
+        const a = gv(f[0]), nrm = gv(f[1]).sub(a).cross(gv(f[2]).sub(a)).add(gv(f[2]).sub(a).cross(gv(f[3]).sub(a)));
+        vote += Math.sign(nrm.dot(cen(f).sub(mid))); quads.push(f); } }
+    for(const f of quads) out.faces.push(vote >= 0 ? f : f.slice().reverse());
     if(!closed){ cap(rings[0], pts[0], T[0].clone().negate(), sType); cap(rings[m-1], pts[m-1], T[m-1].clone(), eType); }
   }
   function cap(ring, pt, dir, type){
+    if(type==='hub') return;
     const c = pt.p, r = pt.r, t = type==='joint' ? 'flat' : part.cap;
     if(t==='flat'){ addF(ring.slice(), dir); return; }
     let base = ring;
@@ -467,6 +570,42 @@ function buildPart(part){
       base = mid; }
     const tip = addV(c.clone().addScaledVector(dir, r*(t==='round' ? 0.98 : 1.1)));
     for(let k=0;k<sides;k++){ const k2=(k+1)%sides; addFc([tip, base[k], base[k2]], c); }
+  }
+
+  HUBDBG.length = 0;
+  for(const hub of hubs.values()){ if(hub.fail){ HUBDBG.push([hub.id,'fail']); continue; }
+    const ok = buildHub(hub); HUBDBG.push([hub.id, ok, hub.rings.length, hub.items.size]);
+    if(!ok){ for(const ring of hub.rings) addF(ring.slice(), cen(ring).sub(hub.c)); sphere(hub.c, hub.R*0.98); } }
+  function buildHub(hub){
+    const pts = [], idx = new Map(), ringOf = new Map(), pending = [];
+    hub.rings.forEach((ring, ri) => { for(const vi of ring){ const v = gv(vi); pts.push(v); idx.set(v, vi); ringOf.set(vi, ri); } });
+    const items = [...hub.items.values()], nF = Math.max(10, Math.round(sides*sides*0.55));
+    for(let i=0;i<nF;i++){ const y = 1 - 2*(i+0.5)/nF, rad = Math.sqrt(1-y*y), ph = i*2.399963, d = new V3(Math.cos(ph)*rad, y, Math.sin(ph)*rad);
+      if(items.every(it => Math.acos(clamp(d.dot(it.dir), -1, 1)) > it.th + 0.22)){ const v = hub.c.clone().addScaledVector(d, hub.R); pts.push(v); pending.push(v); } }
+    let hull; try{ hull = new ConvexHull().setFromPoints(pts); }catch(e){ return false; }
+    const tris = [];
+    for(const v of pending){ const vi = addV(v); idx.set(v, vi); ringOf.set(vi, -1); }
+    for(const f of hull.faces){ const ids = []; let e = f.edge; do{ ids.push(idx.get(e.head().point)); e = e.next; }while(e !== f.edge);
+      if(ids.some(i => i===undefined)) return false;
+      const rr = ids.map(i => ringOf.get(i)); if(rr[0] >= 0 && rr.every(x => x===rr[0])) continue; tris.push(ids); }
+    // every ring edge must border exactly one hub face
+    const cnt = new Map(); const k2 = (a,b) => a<b ? a+'_'+b : b+'_'+a;
+    for(const t of tris) for(let i=0;i<t.length;i++){ const k = k2(t[i], t[(i+1)%t.length]); cnt.set(k, (cnt.get(k)||0)+1); }
+    for(const ring of hub.rings) for(let i=0;i<ring.length;i++) if(cnt.get(k2(ring[i], ring[(i+1)%ring.length])) !== 1) return false;
+    for(const f of quadify(tris)) addF(f, cen(f).sub(hub.c));
+    return true;
+  }
+  function quadify(tris){
+    const key = (a,b) => a+'_'+b, emap = new Map();
+    tris.forEach((t,i) => { for(let k=0;k<3;k++) emap.set(key(t[k], t[(k+1)%3]), i); });
+    const nrm = t => { const a=gv(t[0]), b=gv(t[1]), c=gv(t[2]); return b.sub(a).cross(c.sub(a)).normalize(); };
+    const used = new Array(tris.length).fill(false), res = [];
+    for(let i=0;i<tris.length;i++){ if(used[i]) continue; const t = tris[i]; let best = -1, bd = 0.93, bq = null;
+      for(let k=0;k<3;k++){ const a = t[k], b = t[(k+1)%3], o = t[(k+2)%3], j = emap.get(key(b,a));
+        if(j==null || used[j] || j===i) continue; const u = tris[j], s = u.find(x => x!==a && x!==b), d = nrm(t).dot(nrm(u));
+        if(d > bd){ bd = d; best = j; bq = [a, s, b, o]; } }
+      used[i] = true; if(best >= 0){ used[best] = true; res.push(bq); } else res.push(t); }
+    return res;
   }
 
   out.triSplit = out.faces.reduce((s,f)=>s+f.length-2, 0);
@@ -501,12 +640,11 @@ function rebuildMeshes(){
     const wire = new THREE.LineSegments(wg, new THREE.LineBasicMaterial({color:0x0d0f13, transparent:true, opacity:0.55}));
     wire.visible = opts.wire && showMesh; scene.add(mesh, wire); partObjs.set(p.id, {mesh, wire, g});
     stats.polys += g.faces.length; stats.tris += geo.index.count/3; }
-  // ZSphere-style preview
   zgroup.clear(); zgroup.visible = !showMesh;
   if(!showMesh){
     const up = new V3(0,1,0);
     for(const n of S.nodes){ const p = partById(n.part); if(!p||!p.visible) continue;
-      for(const mir of p.mirror ? [false,true] : [false]){ const m = new THREE.Mesh(sphGeo, zMat(n.id===sel.node ? '#ffd24a' : p.color));
+      for(const mir of p.mirror ? [false,true] : [false]){ const m = new THREE.Mesh(sphGeo, zMat(sel.set.has(n.id) ? '#ffd24a' : p.color));
         m.position.set(mir?-n.x:n.x, n.y, n.z); m.scale.setScalar(n.r); zgroup.add(m); } }
     for(const [a,b] of S.edges){ const A = NM.get(a), B = NM.get(b); if(!A||!B) continue; const p = partById(A.part); if(!p||!p.visible) continue;
       for(const mir of p.mirror ? [false,true] : [false]){ const pa = new V3(mir?-A.x:A.x, A.y, A.z), pb = new V3(mir?-B.x:B.x, B.y, B.z), d = pb.clone().sub(pa), L = d.length(); if(L<1e-5) continue;
@@ -531,7 +669,7 @@ const mirX = (p, mir) => { if(mir) p.x = -p.x; return p; };
 function hitNode(x,y,tol,excl){
   let best=null, bd=Infinity;
   for(const n of S.nodes){ const p = partById(n.part); if(!p || !p.visible || (excl && excl.has(n.id))) continue;
-    for(const mir of (p.mirror && !centered(n)) ? [false,true] : [false]){
+    for(const mir of (p.mirror && Math.abs(n.x)>1e-4) ? [false,true] : [false]){
       const s = proj(mir?-n.x:n.x, n.y, n.z); if(!s.vis) continue;
       const R = Math.max(tol, Math.min(s.ppu*n.r*0.9, 90)), d = Math.hypot(s.x-x, s.y-y);
       if(d < R && d/R < bd){ bd = d/R; best = {node:n, mir}; } } }
@@ -541,11 +679,9 @@ function edgesScreen(){ const out = [];
     for(const mir of p.mirror ? [false,true] : [false]){ const s1 = proj(mir?-A.x:A.x,A.y,A.z), s2 = proj(mir?-B.x:B.x,B.y,B.z); if(!s1.vis||!s2.vis) continue;
       out.push({a, b, mir, s1, s2, A, B}); } }
   return out; }
-// diamond handle at the visible middle of each link
 function handlePos(e){ const ra = e.s1.ppu*e.A.r, rb = e.s2.ppu*e.B.r, dx = e.s2.x-e.s1.x, dy = e.s2.y-e.s1.y, L = Math.hypot(dx,dy)||1;
   const t = clamp((ra + (L-ra-rb)/2)/L, 0.15, 0.85); return {x:e.s1.x+dx*t, y:e.s1.y+dy*t, t}; }
 function hitHandle(x,y,tol){ let best=null, bd=tol; for(const e of edgesScreen()){ const h = handlePos(e), d = Math.hypot(h.x-x, h.y-y); if(d<bd){ bd=d; best={a:e.a, b:e.b, t:h.t, mir:e.mir, x:h.x, y:h.y}; } } return best; }
-const handleAt = hh => ({x:hh.x, y:hh.y});
 function hitEdge(x,y,tol){
   let best=null, bd=tol;
   for(const e of edgesScreen()){ const dx=e.s2.x-e.s1.x, dy=e.s2.y-e.s1.y, L=dx*dx+dy*dy||1, t=clamp(((x-e.s1.x)*dx+(y-e.s1.y)*dy)/L,0,1);
@@ -553,17 +689,40 @@ function hitEdge(x,y,tol){
   return best; }
 function hitLink(x,y,tol){ return hitHandle(x,y,tol+6) || (()=>{ const e = hitEdge(x,y,tol*0.7); if(!e) return null;
   const A = NM.get(e.a), B = NM.get(e.b), s1 = proj(...npos(A,e.mir).toArray()), s2 = proj(...npos(B,e.mir).toArray());
-  // only outside the two sphere discs
   if(Math.hypot(s1.x-x,s1.y-y) < s1.ppu*A.r*0.9 || Math.hypot(s2.x-x,s2.y-y) < s2.ppu*B.r*0.9) return null; return e; })(); }
 function hitMesh(x,y){ setRay(x,y); const ms = [...partObjs.values()].map(o=>o.mesh).filter(m=>m.visible); const h = ray.intersectObjects(ms, false)[0];
   if(!h) return null; return {part:h.object.userData.part, point:h.point, mir: h.object.userData.mirror && h.faceIndex >= h.object.userData.triSplit}; }
-// point on the visible surface of a sphere under the pointer
 function spherePoint(x, y, c, r){ setRay(x,y); const o = ray.ray.origin, d = ray.ray.direction, oc = o.clone().sub(c), b = oc.dot(d), q = oc.lengthSq() - r*r, disc = b*b - q;
   if(disc >= 0){ const t = -b - Math.sqrt(disc); if(t > 0) return o.clone().addScaledVector(d, t); }
   const cp = o.clone().addScaledVector(d, -b), v = cp.sub(c); if(v.lengthSq() < 1e-12) v.copy(fwd).negate(); return c.clone().add(v.normalize().multiplyScalar(r)); }
 
+/* ---------- gizmo (three TransformControls on a pivot proxy) ---------- */
+const gzProxy = new THREE.Object3D(); scene.add(gzProxy);
+let gizmo = null, gz = null;
+try{
+  gizmo = new TransformControls(persp, canvas); gizmo.size = 1.15; gizmo.setSpace('world'); gizmo.setMode(opts.gmode);
+  scene.add(gizmo.getHelper());
+  gizmo.addEventListener('mouseDown', () => { const ids = gizmoIds(); if(!ids.length) return; pushUndo();
+    gz = {ids, st: ids.map(i => { const n = NM.get(i); return [i, pos(n), n.r]; }), p0: gzProxy.position.clone(), q0: gzProxy.quaternion.clone(), s0: gzProxy.scale.clone(), tw: twinMap(ids)}; });
+  gizmo.addEventListener('objectChange', () => { if(!gz) return;
+    const dq = gzProxy.quaternion.clone().multiply(gz.q0.clone().invert()), sr = gzProxy.scale.clone().divide(gz.s0), su = (sr.x+sr.y+sr.z)/3;
+    for(const [i, p0, r0] of gz.st){ const n = NM.get(i); if(!n) continue;
+      setPos(n, p0.clone().sub(gz.p0).multiply(sr).applyQuaternion(dq).add(gzProxy.position)); n.r = r4(Math.max(0.004, r0*su)); }
+    syncTwins(gz.tw); meshDirty = true; needs = true; updPanel(); });
+  gizmo.addEventListener('mouseUp', () => { if(gz){ gz = null; changed(); } });
+  gizmo.addEventListener('change', redraw);
+}catch(err){ console.warn('gizmo', err); gizmo = null; }
+function gizmoIds(){ return sel.set.size ? [...sel.set].filter(id => NM.has(id)) : (sel.node ? [sel.node] : []); }
+function placeGizmo(){ if(!gizmo || gz) return; const ids = gizmoIds();
+  if(!opts.gizmo || !ids.length){ gizmo.detach(); redraw(); return; }
+  const c = new V3(); for(const i of ids) c.add(pos(NM.get(i))); c.multiplyScalar(1/ids.length);
+  if(sel.node && sel.set.has(sel.node) && ids.length > 1) c.copy(pos(NM.get(sel.node)));
+  gzProxy.position.copy(c); gzProxy.quaternion.identity(); gzProxy.scale.set(1,1,1); gzProxy.updateMatrixWorld(); gizmo.attach(gzProxy); redraw(); }
+function setGizmo(on){ opts.gizmo = on; saveOpts(); $('#gzOn').classList.toggle('on', on); $('#gz').classList.toggle('act', on); placeGizmo(); }
+function setGMode(m){ opts.gmode = m; saveOpts(); if(gizmo) gizmo.setMode(m); for(const b of document.querySelectorAll('#gz [data-gm]')) b.classList.toggle('on', b.dataset.gm===m); redraw(); }
+
 /* ---------- overlay ---------- */
-let hover = null, linkLine = null;
+let hover = null, linkLine = null, rotGuide = null;
 const rootIds = () => { const t = tree(), s = new Set(); for(const [id,p] of t.parent) if(p==null) s.add(id); return s; };
 function drawOverlay(){
   const dpr = ov.width / W; octx.setTransform(dpr,0,0,dpr,0,0); octx.clearRect(0,0,W,H);
@@ -580,16 +739,16 @@ function drawOverlay(){
       octx.beginPath(); octx.moveTo(h.x, h.y-s); octx.lineTo(h.x+s, h.y); octx.lineTo(h.x, h.y+s); octx.lineTo(h.x-s, h.y); octx.closePath(); octx.fill(); octx.stroke(); }
     const roots = rootIds();
     for(const n of S.nodes){ const p = partById(n.part); if(!p||!p.visible) continue;
-      for(const mir of (p.mirror && !centered(n)) ? [false,true] : [false]){
+      for(const mir of (p.mirror && Math.abs(n.x)>1e-4) ? [false,true] : [false]){
         const s = proj(mir?-n.x:n.x, n.y, n.z); if(!s.vis) continue; const R = Math.max(3, s.ppu*n.r);
-        const isSel = n.id===sel.node && mir===sel.mir, isSelAny = n.id===sel.node;
+        const inSet = sel.set.has(n.id), isPrim = n.id===sel.node;
         octx.setLineDash(mir ? [4,4] : []); octx.globalAlpha = mir ? 0.35 : 1;
-        if(!zs || isSelAny || n.id===connectFrom){
+        if(!zs || inSet || n.id===connectFrom){
           octx.beginPath(); octx.arc(s.x, s.y, R, 0, Math.PI*2);
-          if(!zs){ octx.fillStyle = isSel ? 'rgba(255,210,74,.18)' : 'rgba(255,255,255,.04)'; octx.fill(); }
-          octx.lineWidth = isSel ? 2.5 : 1.3; octx.strokeStyle = isSelAny ? '#ffd24a' : (n.id===connectFrom ? '#5cc8ff' : p.color); octx.stroke(); }
-        octx.setLineDash([]); octx.beginPath(); octx.arc(s.x, s.y, isSelAny ? 4 : 2.5, 0, Math.PI*2);
-        octx.fillStyle = isSelAny ? '#ffd24a' : roots.has(n.id) ? '#ff5c5c' : '#fff'; octx.fill(); } }
+          if(!zs){ octx.fillStyle = inSet ? 'rgba(255,210,74,.16)' : 'rgba(255,255,255,.04)'; octx.fill(); }
+          octx.lineWidth = isPrim ? 2.6 : inSet ? 1.8 : 1.3; octx.strokeStyle = inSet ? '#ffd24a' : (n.id===connectFrom ? '#5cc8ff' : p.color); octx.stroke(); }
+        octx.setLineDash([]); octx.beginPath(); octx.arc(s.x, s.y, isPrim ? 4 : 2.5, 0, Math.PI*2);
+        octx.fillStyle = inSet ? '#ffd24a' : roots.has(n.id) ? '#ff5c5c' : '#fff'; octx.fill(); } }
     octx.globalAlpha = 1; octx.setLineDash([]);
   }
   if(linkLine){ octx.strokeStyle = '#5cc8ff'; octx.lineWidth = 2; octx.setLineDash([6,5]); octx.beginPath(); octx.moveTo(linkLine[0],linkLine[1]); octx.lineTo(linkLine[2],linkLine[3]); octx.stroke(); octx.setLineDash([]); }
@@ -602,7 +761,6 @@ function drawOverlay(){
   for(const [v,c,l] of g){ const d = v.clone().applyQuaternion(inv); octx.strokeStyle = c; octx.fillStyle = c; octx.lineWidth = 2;
     octx.beginPath(); octx.moveTo(cx,cy); octx.lineTo(cx+d.x*26, cy-d.y*26); octx.stroke(); octx.font = '600 11px system-ui'; octx.fillText(l, cx+d.x*32-3, cy-d.y*32+4); }
 }
-let rotGuide = null;
 
 /* ---------- camera nav ---------- */
 function orbit(dx,dy){ if(cam.view!=='persp'){ pan(dx,dy); return; } cam.theta -= dx*0.008; cam.phi = clamp(cam.phi - dy*0.008, 0.05, Math.PI-0.05); redraw(); }
@@ -622,11 +780,15 @@ const pencilMode = () => opts.inputMode==='pencil' || (opts.inputMode==='auto' &
 const tolFor = t => t==='pen' ? 14 : t==='touch' ? 24 : 10;
 const local = e => { const r = view.getBoundingClientRect(); return [e.clientX-r.left, e.clientY-r.top]; };
 function strokeR(e){ let r = opts.baseR; if(opts.pressure && e.pointerType==='pen' && e.pressure>0) r *= 0.3 + 1.5*e.pressure; return r; }
-// keep centred spheres on the axis when symmetry is on; snap near-centre points to it
-function symSnap(p, part, wasCentered){ if(!symOn(part)) return p; if(wasCentered || Math.abs(p.x) < wpp(p)*10) p.x = 0; return p; }
+function symSnap(p, part, wasCentered){ if(!symOn(part)) return p; const a = sa(); if(wasCentered || Math.abs(p[a]) < wpp(p)*10) p[a] = 0; return p; }
 function touches(){ return [...ptrs.entries()].filter(([,p])=>p.type==='touch' && !p.dead); }
+let lastTap = {id:null, t:0};
+function isDoubleTap(id){ const now = performance.now(), d = lastTap.id===id && now-lastTap.t < 380; lastTap = {id, t: d ? 0 : now}; return d; }
+function selectChain(id){ const ids = [id, ...descendants(id)]; selectSet(ids, id); hint(`Catena selezionata (${ids.length} sfere)`); }
 
 view.addEventListener('pointerdown', e => {
+  if(gizmo && (gizmo.dragging || gizmo.axis)) return;
+  if(e.target.closest && e.target.closest('#gz')) return;
   try{ view.setPointerCapture(e.pointerId); }catch(_){}
   const [x,y] = local(e);
   ptrs.set(e.pointerId, {x, y, sx:x, sy:y, type:e.pointerType});
@@ -683,7 +845,7 @@ function moveTwo(){ if(touches().length<2) return; const s = twoState(); pan(s.c
 function tapSelect(x, y, type, deselectOnly){
   if(deselectOnly){ selectNode(null); connectFrom = null; return; }
   const h = hitNode(x, y, tolFor(type));
-  if(h){ selectNode(h.node.id, h.mir); return; }
+  if(h){ if(isDoubleTap(h.node.id)) selectChain(h.node.id); else selectNode(h.node.id, h.mir); return; }
   const m = hitMesh(x, y); if(m){ sel.part = m.part; selectNode(null); return; }
   selectNode(null); connectFrom = null;
 }
@@ -691,9 +853,8 @@ function updHover(x,y,e){ if(tool!=='trace'){ if(hover){ hover=null; redraw(); }
   const ref = sel.node ? npos(NM.get(sel.node), sel.mir) : cam.target; hover = {x, y, rpx: strokeR(e)/wpp(ref)}; redraw(); }
 
 /* ---------- edit operations ---------- */
-// insert a sphere on link a-b at parameter t (from a); mirrored on the twin link
 function insertOnLink(a, b, t){
-  const A = NM.get(a), B = NM.get(b), part = partById(A.part);
+  const A = NM.get(a), part = partById(A.part);
   const mk = (a,b) => { const A = NM.get(a), B = NM.get(b);
     const n = addNode(A.part, new V3(A.x+(B.x-A.x)*t, A.y+(B.y-A.y)*t, A.z+(B.z-A.z)*t), A.r+(B.r-A.r)*t);
     delEdge(a,b); addEdge(a, n.id); addEdge(n.id, b); return n; };
@@ -709,53 +870,64 @@ function deleteHeal(id){
   if(nb.length >= 2){ const hub = (par!=null && nb.includes(par)) ? par : nb[0]; for(const x of nb) if(x!==hub) addEdge(hub, x); }
 }
 function deleteSym(id){ const n = NM.get(id); if(!n) return; const tw = symOn(partById(n.part)) ? twinOf(n) : null; deleteHeal(id); if(tw && NM.has(tw.id)) deleteHeal(tw.id); }
+const snapStart = ids => ids.map(i => { const n = NM.get(i); return [i, pos(n), n.r]; });
+function pivotFor(ids){ if(sel.node && ids.includes(sel.node)) return pos(NM.get(sel.node)); const c = new V3(); for(const i of ids) c.add(pos(NM.get(i))); return c.multiplyScalar(1/ids.length); }
+const inSel = id => sel.set.size > 1 && sel.set.has(id);
 
 function startEdit(x, y, e){
   const type = e.pointerType, tol = tolFor(type), id = e.pointerId;
   const pick = () => { const hh = hitHandle(x, y, tol+6), h = hitNode(x, y, tol);
-    if(hh && h){ const s = proj(...npos(h.node, h.mir).toArray()), hp = handleAt(hh);
-      return Math.hypot(hp.x-x, hp.y-y) < Math.hypot(s.x-x, s.y-y) ? {hh} : {h}; }
+    if(hh && h){ const s = proj(...npos(h.node, h.mir).toArray());
+      return Math.hypot(hh.x-x, hh.y-y) < Math.hypot(s.x-x, s.y-y) ? {hh} : {h}; }
     return hh ? {hh} : h ? {h} : {}; };
   if(tool==='draw'){
     const {hh, h} = pick();
     if(h && e.altKey){ pushUndo(); deleteSym(h.node.id); changed(); return; }
-    if(h){ // child sphere on the parent's surface
+    if(h){
       pushUndo();
       const par = h.node, part = partById(par.part), c = npos(par, h.mir);
       const p = mirX(spherePoint(x, y, c, par.r), h.mir); symSnap(p, part, false);
       const child = addNode(par.part, p, par.r*0.7); addEdge(par.id, child.id);
       let tw = null;
-      if(symOn(part) && !centered(child)){ const anc = twinAnchor(par.id); if(anc!=null){ tw = addNode(par.part, new V3(-child.x, child.y, child.z), child.r); addEdge(anc, tw.id); } }
+      if(symOn(part) && !centered(child)){ const anc = twinAnchor(par.id); if(anc!=null){ tw = addNode(par.part, mirrorV(child), child.r); addEdge(anc, tw.id); } }
       selectNode(child.id, h.mir); changed();
-      edit = {kind:'zdraw', id, type, n:child.id, tw:tw?.id, sx:x, sy:y, r0:par.r*0.7, u:true}; return; }
+      edit = {kind:'zdraw', id, type, n:child.id, tw:tw?.id, sx:x, sy:y, u:true}; return; }
     const lk = hh || hitLink(x, y, tol);
     if(lk){ pushUndo(); const n = insertOnLink(lk.a, lk.b, lk.t); selectNode(n.id, lk.mir); changed(); hint('Snodo inserito');
       edit = {kind:'drag', id, type, n:n.id, mir:lk.mir, pl:planeAt(npos(n, lk.mir)), sx:x, sy:y, u:true, tw:twinMap([n.id]), wasC:centered(n)}; return; }
-    // empty space: new free sphere (root of a new chain)
     pushUndo(); const part = currentPart();
     const p = onPlane(x, y, planeAt(new V3(0, cam.target.y, cam.target.z))); if(!p){ undoStack.pop(); updUndo(); return; }
     symSnap(p, part, false);
     const n = addNode(part.id, p, opts.baseR); let tw = null;
-    if(symOn(part) && !centered(n)) tw = addNode(part.id, new V3(-n.x, n.y, n.z), n.r);
+    if(symOn(part) && !centered(n)) tw = addNode(part.id, mirrorV(n), n.r);
     selectNode(n.id); changed();
-    edit = {kind:'zdraw', id, type, n:n.id, tw:tw?.id, sx:x, sy:y, r0:opts.baseR, u:true, free:true}; return;
+    edit = {kind:'zdraw', id, type, n:n.id, tw:tw?.id, sx:x, sy:y, u:true, free:true}; return;
   }
   if(tool==='move'){
     const {hh, h} = pick();
-    if(h){ selectNode(h.node.id, h.mir); edit = {kind:'drag', id, type, n:h.node.id, mir:h.mir, pl:planeAt(npos(h.node,h.mir)), sx:x, sy:y, u:false, tw:twinMap([h.node.id]), wasC:centered(h.node)}; return; }
+    if(h){ const nid = h.node.id;
+      if(isDoubleTap(nid)){ selectChain(nid); return; }
+      let ids;
+      if(inSel(nid)) ids = [...sel.set];
+      else { const kids = opts.moveKids !== !!e.altKey; ids = kids ? [nid, ...descendants(nid)] : null; selectNode(nid, h.mir); }
+      if(!ids || ids.length===1) { edit = {kind:'drag', id, type, n:nid, mir:h.mir, pl:planeAt(npos(h.node,h.mir)), sx:x, sy:y, u:false, tw:twinMap([nid]), wasC:centered(h.node)}; return; }
+      const P0 = npos(h.node, h.mir);
+      edit = {kind:'movechain', id, type, ids, st:snapStart(ids), pl:planeAt(P0), p0:onPlane(x,y,planeAt(P0)), mir:h.mir, u:false, tw:twinMap(ids), keepC:true, sx:x, sy:y}; return; }
     const lk = hh || hitLink(x, y, tol);
-    if(lk){ const [pa, ch] = childSide(lk.a, lk.b), ids = [...subtree(ch, pa)], P0 = new V3(...npos(NM.get(ch), lk.mir).toArray());
+    if(lk){ const [pa, ch] = childSide(lk.a, lk.b), ids = [...subtree(ch, pa)], P0 = npos(NM.get(ch), lk.mir);
       selectNode(ch, lk.mir);
-      edit = {kind:'movechain', id, type, ids, st:ids.map(i=>{ const n = NM.get(i); return [i, n.x, n.y, n.z]; }), pl:planeAt(P0), p0:onPlane(x,y,planeAt(P0)), mir:lk.mir, u:false, tw:twinMap(ids), keepC:true}; return; }
+      edit = {kind:'movechain', id, type, ids, st:snapStart(ids), pl:planeAt(P0), p0:onPlane(x,y,planeAt(P0)), mir:lk.mir, u:false, tw:twinMap(ids), keepC:true}; return; }
     const m = hitMesh(x, y);
     if(m){ sel.part = m.part; selectNode(null);
       const ids = S.nodes.filter(n=>n.part===m.part).map(n=>n.id);
-      edit = {kind:'movechain', id, type, ids, st:ids.map(i=>{ const n = NM.get(i); return [i, n.x, n.y, n.z]; }), pl:planeAt(m.point), p0:m.point.clone(), mir:m.mir, u:false, tw:new Map()}; return; }
+      edit = {kind:'movechain', id, type, ids, st:snapStart(ids), pl:planeAt(m.point), p0:m.point.clone(), mir:m.mir, u:false, tw:new Map()}; return; }
     nav = {kind:'one', id, tap:true, deselectOnly:true}; return;
   }
   if(tool==='scale'){
     const {hh, h} = pick();
-    if(h){ selectNode(h.node.id, h.mir); edit = {kind:'scale', id, type, ids:[h.node.id], r0:[h.node.r], sx:x, sy:y, u:false, tw:twinMap([h.node.id])}; return; }
+    if(h){ const nid = h.node.id; if(isDoubleTap(nid)){ selectChain(nid); return; }
+      if(inSel(nid)){ const ids = [...sel.set]; edit = {kind:'scaleset', id, type, ids, st:snapStart(ids), pw:pivotFor(ids), sx:x, sy:y, u:false, tw:twinMap(ids)}; return; }
+      selectNode(nid, h.mir); edit = {kind:'scale', id, type, ids:[nid], r0:[h.node.r], sx:x, sy:y, u:false, tw:twinMap([nid])}; return; }
     const lk = hh || hitLink(x, y, tol);
     if(lk){ const [pa, ch] = childSide(lk.a, lk.b), ids = [...subtree(ch, pa)]; selectNode(ch, lk.mir);
       edit = {kind:'scale', id, type, ids, r0:ids.map(i=>NM.get(i).r), sx:x, sy:y, u:false, tw:twinMap(ids)}; return; }
@@ -763,10 +935,13 @@ function startEdit(x, y, e){
   }
   if(tool==='rotate'){
     const {hh, h} = pick();
-    let pivot = null, ids = null, mir = false;
-    if(h){ pivot = h.node.id; ids = [...descendants(h.node.id)]; mir = h.mir; selectNode(h.node.id, h.mir); }
+    let pivot = null, ids = null, mir = false, pw = null;
+    if(h){ const nid = h.node.id; if(isDoubleTap(nid)){ selectChain(nid); return; }
+      mir = h.mir;
+      if(inSel(nid)){ ids = [...sel.set]; pw = pivotFor(ids); pivot = nid; if(mir) pw.x = -pw.x; }
+      else { pivot = nid; ids = [...descendants(nid)]; selectNode(nid, h.mir); } }
     else { const lk = hh || hitLink(x, y, tol); if(lk){ const [pa, ch] = childSide(lk.a, lk.b); pivot = pa; ids = [...subtree(ch, pa)]; mir = lk.mir; selectNode(ch, lk.mir); } }
-    if(pivot!=null && ids.length){ const pw = npos(NM.get(pivot), mir), ps = proj(pw.x, pw.y, pw.z);
+    if(pivot!=null && ids.length){ pw = pw || npos(NM.get(pivot), mir); const ps = proj(pw.x, pw.y, pw.z);
       edit = {kind:'rotate', id, type, ids, pw, ps, mir, a0:Math.atan2(-(y-ps.y), x-ps.x), st:ids.map(i=>[i, npos(NM.get(i), mir)]), axis:fwd.clone().negate(), u:false, tw:twinMap(ids)};
       rotGuide = {x:ps.x, y:ps.y, px:x, py:y}; return; }
     if(pivot!=null){ hint('Questa sfera non ha figli da ruotare'); return; }
@@ -785,7 +960,7 @@ function startEdit(x, y, e){
     const mir = !!(selN && sel.mir); mirX(p, mir); symSnap(p, part, false);
     const n = addNode(part.id, p, strokeR(e)); if(selN) addEdge(selN.id, n.id);
     let tl = null; const tc = [];
-    if(symOn(part) && !centered(n)){ const t = addNode(part.id, new V3(-n.x, n.y, n.z), n.r); tc.push(t.id); tl = t.id; const anc = selN ? twinAnchor(selN.id) : null; if(anc!=null) addEdge(anc, t.id); }
+    if(symOn(part) && !centered(n)){ const t = addNode(part.id, mirrorV(n), n.r); tc.push(t.id); tl = t.id; const anc = selN ? twinAnchor(selN.id) : null; if(anc!=null) addEdge(anc, t.id); }
     selectNode(n.id, mir); changed();
     edit = {kind:'trace', id, type, last:n.id, tlast:tl, mir, pl, created:[n.id], tcreated:tc, u:true}; return;
   }
@@ -807,19 +982,22 @@ function lazyUndo(){ if(!edit.u){ pushUndo(); edit.u = true; } }
 function moveEdit(x, y, e){
   const ed = edit; if(!ed) return;
   if(ed.kind==='zdraw'){ const n = NM.get(ed.n); if(!n) return; const d = Math.hypot(x-ed.sx, y-ed.sy); if(d < 4) return;
-    n.r = r4(Math.max(0.005, d*wpp(npos(n,false)))); if(ed.tw && NM.get(ed.tw)) NM.get(ed.tw).r = n.r; changed(); }
+    n.r = r4(Math.max(0.005, d*wpp(pos(n)))); if(ed.tw && NM.get(ed.tw)) NM.get(ed.tw).r = n.r; changed(); }
   else if(ed.kind==='drag'){ if(!ed.u && Math.hypot(x-ed.sx, y-ed.sy) < 3) return; lazyUndo();
     const p = onPlane(x, y, ed.pl); if(!p) return; mirX(p, ed.mir); const n = NM.get(ed.n); symSnap(p, partById(n.part), ed.wasC && opts.sym);
-    n.x = r4(p.x); n.y = r4(p.y); n.z = r4(p.z); syncTwins(ed.tw); changed(); }
-  else if(ed.kind==='movechain'){ const p = onPlane(x, y, ed.pl); if(!p || !ed.p0) return; lazyUndo();
-    const d = p.sub(ed.p0); mirX(d, ed.mir);
-    for(const [i, x0, y0, z0] of ed.st){ const n = NM.get(i); const keepC = ed.keepC && Math.abs(x0)<1e-4 && symOn(partById(n.part));
-      n.x = keepC ? 0 : r4(x0+d.x); n.y = r4(y0+d.y); n.z = r4(z0+d.z); }
+    setPos(n, p); syncTwins(ed.tw); changed(); }
+  else if(ed.kind==='movechain'){ if(ed.sx!=null && !ed.u && Math.hypot(x-ed.sx, y-ed.sy) < 3) return;
+    const p = onPlane(x, y, ed.pl); if(!p || !ed.p0) return; lazyUndo();
+    const d = p.sub(ed.p0); mirX(d, ed.mir); const a = sa();
+    for(const [i, p0] of ed.st){ const n = NM.get(i); const np = p0.clone().add(d);
+      if(ed.keepC && Math.abs(p0[a])<1e-4 && symOn(partById(n.part))) np[a] = 0; setPos(n, np); }
     syncTwins(ed.tw); changed(); }
   else if(ed.kind==='scale'){ lazyUndo(); const f = Math.exp(((x-ed.sx)-(y-ed.sy))*0.006);
     ed.ids.forEach((i,k) => { NM.get(i).r = r4(clamp(ed.r0[k]*f, 0.004, 20)); }); syncTwins(ed.tw); changed(); }
+  else if(ed.kind==='scaleset'){ lazyUndo(); const f = Math.exp(((x-ed.sx)-(y-ed.sy))*0.006);
+    for(const [i, p0, r0] of ed.st){ const n = NM.get(i); setPos(n, p0.clone().sub(ed.pw).multiplyScalar(f).add(ed.pw)); n.r = r4(clamp(r0*f, 0.004, 20)); } syncTwins(ed.tw); changed(); }
   else if(ed.kind==='rotate'){ lazyUndo(); const a = Math.atan2(-(y-ed.ps.y), x-ed.ps.x), q = new THREE.Quaternion().setFromAxisAngle(ed.axis, a-ed.a0);
-    for(const [i, p0] of ed.st){ const p = p0.clone().sub(ed.pw).applyQuaternion(q).add(ed.pw); mirX(p, ed.mir); const n = NM.get(i); n.x = r4(p.x); n.y = r4(p.y); n.z = r4(p.z); }
+    for(const [i, p0] of ed.st){ const p = p0.clone().sub(ed.pw).applyQuaternion(q).add(ed.pw); mirX(p, ed.mir); setPos(NM.get(i), p); }
     syncTwins(ed.tw); rotGuide.px = x; rotGuide.py = y; changed(); }
   else if(ed.kind==='link'){ linkLine[2] = x; linkLine[3] = y; redraw(); }
   else if(ed.kind==='erase'){ const h = hitNode(x, y, tolFor(ed.type)); if(h){ lazyUndo(); deleteSym(h.node.id); changed(); } }
@@ -827,9 +1005,9 @@ function moveEdit(x, y, e){
     const p = onPlane(x, y, ed.pl); if(!p) return; mirX(p, ed.mir);
     const last = NM.get(ed.last); if(!last) return; const part = partById(last.part); symSnap(p, part, false);
     const r = strokeR(e), sp = Math.max((last.r + r)*0.5*opts.spacing, wpp(p)*14);
-    if(p.distanceTo(new V3(last.x,last.y,last.z)) >= sp){
+    if(p.distanceTo(pos(last)) >= sp){
       lazyUndo(); const n = addNode(last.part, p, r); addEdge(last.id, n.id); ed.created.push(n.id); ed.last = n.id;
-      if(symOn(part) && !centered(n)){ const t = addNode(last.part, new V3(-n.x, n.y, n.z), n.r); if(ed.tlast!=null && NM.has(ed.tlast)) addEdge(ed.tlast, t.id); ed.tlast = t.id; ed.tcreated.push(t.id); }
+      if(symOn(part) && !centered(n)){ const t = addNode(last.part, mirrorV(n), n.r); if(ed.tlast!=null && NM.has(ed.tlast)) addEdge(ed.tlast, t.id); ed.tlast = t.id; ed.tcreated.push(t.id); }
       selectNode(n.id, ed.mir); changed(); } }
 }
 function endEdit(x, y, e){
@@ -852,7 +1030,7 @@ function endEdit(x, y, e){
     }
     if(opts.simplify){ simplify(ed.created); simplify(ed.tcreated); }
     changed(); }
-  redraw();
+  placeGizmo(); redraw();
 }
 function cancelEdit(){ if(!edit) return; const u = edit.u; edit = null; linkLine = null; rotGuide = null; if(u && undoStack.length){ restore(undoStack.pop()); updUndo(); } }
 function connect(a, b){
@@ -873,6 +1051,15 @@ function simplify(ids){
     if(ang < 0.24 && Math.abs(n.r-rl) < 0.14*n.r){ delNode(id); addEdge(a.id, c.id); } }
   if(sel.node && !NM.has(sel.node)) sel.node = ids.filter(i=>NM.has(i)).pop() ?? null;
 }
+// selection-level operations
+function selIds(){ if(sel.set.size) return [...sel.set]; const p = partById(sel.part); return p ? S.nodes.filter(n=>n.part===p.id).map(n=>n.id) : []; }
+function reflectSel(){ const ids = selIds(); if(!ids.length) return; pushUndo(); const a = sa(); for(const i of ids){ const n = NM.get(i); n[a] = r4(-n[a]); } changed(); hint(`Riflesso su ${a.toUpperCase()}`); }
+function symmetrizeSel(){ const ids = selIds(); if(!ids.length) return; pushUndo(); const map = new Map(); let made = 0;
+  for(const i of ids){ const n = NM.get(i); if(centered(n)) { map.set(i, i); continue; } const t = twinOf(n); if(t){ map.set(i, t.id); continue; }
+    const c = addNode(n.part, mirrorV(n), n.r); map.set(i, c.id); made++; }
+  for(const [a,b] of S.edges.slice()){ if(!map.has(a) && !map.has(b)) continue;
+    const ma = map.get(a) ?? twinAnchor(a), mb = map.get(b) ?? twinAnchor(b); if(ma!=null && mb!=null) addEdge(ma, mb); }
+  changed(); hint(made ? `Create ${made} sfere sul lato opposto` : 'Già simmetrica'); }
 
 /* ---------- keyboard ---------- */
 const toolKeys = {q:'draw', w:'move', e:'scale', r:'rotate', t:'trace', c:'link'};
@@ -882,42 +1069,51 @@ window.addEventListener('keydown', e => {
   if((e.metaKey||e.ctrlKey) && k==='z'){ e.preventDefault(); e.shiftKey ? redo() : undo(); return; }
   if((e.metaKey||e.ctrlKey) && k==='y'){ e.preventDefault(); redo(); return; }
   if((e.metaKey||e.ctrlKey) && k==='s'){ e.preventDefault(); fileAction('save'); return; }
+  if((e.metaKey||e.ctrlKey) && k==='a'){ e.preventDefault(); selectSet(S.nodes.map(n=>n.id)); return; }
   if(e.metaKey||e.ctrlKey) return;
   if(toolKeys[k]) setTool(toolKeys[k]);
   else if('1234'.includes(k)) setView(['persp','front','side','top'][+k-1]);
   else if(k==='f') frameAll();
   else if(k==='x') toggleSym();
+  else if(k==='g') setGizmo(!opts.gizmo);
   else if(k==='a') setDisp(opts.disp==='mesh' ? 'spheres' : 'mesh');
   else if(k==='escape'){ selectNode(null); connectFrom = null; }
-  else if((k==='delete'||k==='backspace') && sel.node){ pushUndo(); deleteSym(sel.node); changed(); }
+  else if((k==='delete'||k==='backspace') && sel.set.size){ pushUndo(); for(const i of [...sel.set]) if(NM.has(i)) deleteSym(i); changed(); }
 });
 
 /* ---------- UI wiring ---------- */
 const TIPS = {draw:'Disegna: premi su una sfera e trascina per una figlia · rombo sul collegamento = snodo · vuoto = sfera libera',
-  move:'Sposta: sfera = solo lei · collegamento = catena figlia · mesh = parte intera',
-  scale:'Scala: sfera = raggio · collegamento = catena figlia', rotate:'Ruota: trascina attorno a un collegamento o una sfera per mettere in posa la catena figlia',
+  move:'Sposta: sfera = lei e i figli · collegamento = catena figlia · mesh = parte · doppio tap = seleziona catena',
+  scale:'Scala: sfera = raggio · collegamento o selezione = tutto insieme', rotate:'Ruota: trascina attorno a un collegamento, una sfera o la selezione',
   trace:'Traccia: un tratto crea una catena; la pressione decide lo spessore', link:'Collega: trascina da una sfera all’altra (di nuovo per scollegare)', erase:'Elimina: tocca o strofina sfere e collegamenti'};
 function hint(t){ const h = $('#hint'); h.textContent = t; h.classList.add('show'); clearTimeout(hint.t); hint.t = setTimeout(()=>h.classList.remove('show'), 1900); }
 function setTool(t){ tool = t; connectFrom = null; for(const b of document.querySelectorAll('#tools [data-t]')) b.classList.toggle('on', b.dataset.t===t); hover = null; $('#tip').textContent = TIPS[t] || ''; redraw(); }
 for(const b of document.querySelectorAll('#tools [data-t]')) b.onclick = () => setTool(b.dataset.t);
-$('#bDetach').onclick = () => { selectNode(null); connectFrom = null; hint('Prossimo tratto: nuova catena'); };
+$('#bDetach').onclick = () => { selectNode(null); connectFrom = null; hint('Nessuna selezione'); };
 for(const b of document.querySelectorAll('#views button')) b.onclick = () => setView(b.dataset.v);
 $('#bUndo').onclick = undo; $('#bRedo').onclick = redo; $('#bFrame').onclick = frameAll;
-function toggleSym(){ opts.sym = !opts.sym; $('#bSym').classList.toggle('on', opts.sym); saveOpts(); hint(opts.sym ? 'Simmetria X attiva' : 'Simmetria X disattivata'); redraw(); }
-$('#bSym').classList.toggle('on', opts.sym); $('#bSym').onclick = toggleSym;
+function updSymUI(){ $('#bSym').classList.toggle('on', opts.sym); for(const b of document.querySelectorAll('[data-ax]')) b.classList.toggle('on', +b.dataset.ax===(opts.symAxis|0)); }
+function toggleSym(){ opts.sym = !opts.sym; updSymUI(); saveOpts(); hint(opts.sym ? `Simmetria ${sa().toUpperCase()} attiva` : 'Simmetria disattivata'); redraw(); }
+$('#bSym').onclick = toggleSym;
+for(const b of document.querySelectorAll('[data-ax]')) b.onclick = () => { opts.symAxis = +b.dataset.ax; opts.sym = true; updSymUI(); saveOpts(); hint(`Simmetria su ${sa().toUpperCase()}`); redraw(); };
+updSymUI();
 function setDisp(d){ opts.disp = d; for(const b of document.querySelectorAll('#disp button')) b.classList.toggle('on', b.dataset.d===d); saveOpts(); meshDirty = true; redraw(); }
 for(const b of document.querySelectorAll('#disp button')) b.onclick = () => setDisp(b.dataset.d);
 const tg = (id, key, fn) => { const b = $(id); b.classList.toggle('on', opts[key]); b.onclick = () => { opts[key] = !opts[key]; b.classList.toggle('on', opts[key]); saveOpts(); fn && fn(); redraw(); }; };
 tg('#tSkel','skeleton'); tg('#tWire','wire', () => { meshDirty = true; }); tg('#tFlat','flat', () => { meshDirty = true; });
 $('#bSide').onclick = () => { $('#side').classList.toggle('hide'); setTimeout(resize, 0); };
 if(innerWidth < 820) $('#side').classList.add('hide');
+$('#gzOn').onclick = () => setGizmo(!opts.gizmo);
+for(const b of document.querySelectorAll('#gz [data-gm]')) b.onclick = () => setGMode(b.dataset.gm);
+if(!gizmo) $('#gz').style.display = 'none';
 
 function popToggle(pop, btn){ const open = !pop.classList.contains('open'); for(const p of document.querySelectorAll('.pop')) p.classList.remove('open');
   if(open){ const r = btn.getBoundingClientRect(); pop.classList.add('open'); pop.style.top = (r.bottom+6)+'px'; pop.style.left = Math.max(6, Math.min(innerWidth - pop.offsetWidth - 6, r.right - pop.offsetWidth))+'px'; } }
-$('#bFile').onclick = e => { e.stopPropagation(); popToggle($('#popFile'), $('#bFile')); };
+$('#bFile').onclick = e => { e.stopPropagation(); $('#projName').value = prj.name; popToggle($('#popFile'), $('#bFile')); };
 $('#bRef').onclick = e => { e.stopPropagation(); popToggle($('#popRef'), $('#bRef')); };
 document.addEventListener('pointerdown', e => { if(!e.target.closest('.pop') && !e.target.closest('#bFile,#bRef')) for(const p of document.querySelectorAll('.pop')) p.classList.remove('open'); });
 for(const b of document.querySelectorAll('#popFile [data-a]')) b.onclick = () => { $('#popFile').classList.remove('open'); fileAction(b.dataset.a); };
+$('#projName').addEventListener('input', () => { prj.name = $('#projName').value.trim() || 'Senza titolo'; LS.set('concept3d.proj', JSON.stringify(prj)); thumbWanted = true; needs = true; });
 
 let ctlUndo = null;
 const undoOnce = el => { if(ctlUndo!==el){ pushUndo(); ctlUndo = el; } };
@@ -928,33 +1124,38 @@ bindPart('#pSides','sides',v=>+v); bindPart('#pRot','rot',v=>+v); bindPart('#pSe
 function bindNode(id, key){ const el = $(id); el.addEventListener('input', () => { const n = NM.get(sel.node); if(!n || el.value==='') return; undoOnce(el);
   const v = +el.value; if(!isFinite(v)) return; const tm = twinMap([n.id]); n[key] = key==='r' ? Math.max(0.004, v) : v; syncTwins(tm); changed(); }); el.addEventListener('change', () => ctlUndo = null); }
 bindNode('#nR','r'); bindNode('#nRn','r'); bindNode('#nX','x'); bindNode('#nY','y'); bindNode('#nZ','z');
-$('#nZero').onclick = () => { const n = NM.get(sel.node); if(!n) return; pushUndo(); n.x = 0; changed(); };
-$('#nRoot').onclick = () => { const n = NM.get(sel.node); if(!n) return; pushUndo(); for(const id of component(n.id)) delete NM.get(id).root; n.root = true; changed(); hint('Radice impostata: Ruota e Sposta partono da qui'); };
+$('#nZero').onclick = () => { const n = NM.get(sel.node); if(!n) return; pushUndo(); n[sa()] = 0; changed(); };
+$('#nRoot').onclick = () => { const n = NM.get(sel.node); if(!n) return; pushUndo(); for(const id of component(n.id)) delete NM.get(id).root; n.root = true; changed(); hint('Radice impostata: gerarchia e rig partono da qui'); };
 $('#nDel').onclick = () => { if(!sel.node) return; pushUndo(); deleteSym(sel.node); changed(); };
 $('#pAdd').onclick = () => { pushUndo(); addPart(); selectNode(null); changed(); hint('Nuova parte: tocca nel vuoto con Disegna per la prima sfera'); };
 $('#pDel').onclick = () => { const p = partById(sel.part); if(!p) return; pushUndo();
   for(const n of S.nodes.filter(n=>n.part===p.id)) delNode(n.id); S.parts = S.parts.filter(q=>q!==p); sel.part = S.parts[0]?.id ?? null; changed(); hint('Parte eliminata (tap a due dita per annullare)'); };
 $('#pDup').onclick = () => { const p = partById(sel.part); if(!p) return; pushUndo();
   const q = Object.assign({}, p, {id:S.nextId++, name:p.name+' copia'}); S.parts.push(q); const map = new Map();
-  for(const n of S.nodes.filter(n=>n.part===p.id)){ const m = Object.assign({}, n, {id:S.nextId++, part:q.id, x:r4(n.x+0.25)}); map.set(n.id, m.id); S.nodes.push(m); }
+  for(const n of S.nodes.filter(n=>n.part===p.id)){ const m = Object.assign({}, n, {id:S.nextId++, part:q.id, x:r4(n.x+0.25)}); delete m.root; map.set(n.id, m.id); S.nodes.push(m); }
   for(const [a,b] of S.edges.slice()) if(map.has(a)&&map.has(b)) S.edges.push([map.get(a), map.get(b)]);
   reindex(); sel.part = q.id; selectNode(null); changed(); };
-$('#pFlip').onclick = () => { const p = partById(sel.part); if(!p) return; pushUndo(); for(const n of S.nodes) if(n.part===p.id) n.x = -n.x; changed(); };
 $('#pCenter').onclick = () => { const p = partById(sel.part); if(!p) return; const ns = S.nodes.filter(n=>n.part===p.id); if(!ns.length) return; pushUndo();
-  const c = ns.reduce((s,n)=>s+n.x,0)/ns.length; for(const n of ns) n.x = r4(n.x-c); changed(); };
+  const a = sa(), c = ns.reduce((s,n)=>s+n[a],0)/ns.length; for(const n of ns) n[a] = r4(n[a]-c); changed(); };
+$('#sChain').onclick = () => { if(sel.node) selectChain(sel.node); else hint('Seleziona prima una sfera'); };
+$('#sPart').onclick = () => { const p = partById(sel.part); if(p) selectSet(S.nodes.filter(n=>n.part===p.id).map(n=>n.id)); };
+$('#sAll').onclick = () => selectSet(S.nodes.map(n=>n.id));
+$('#sNone').onclick = () => selectNode(null);
+$('#sMirror').onclick = reflectSel; $('#sSym').onclick = symmetrizeSel;
 
 function updPanel(){
   const list = $('#parts');
   list.innerHTML = S.parts.map(p => `<div class="pt${p.id===sel.part?' on':''}" data-id="${p.id}"><span class="sw" style="background:${p.color}"></span><span class="nm"></span><span class="m">${S.nodes.filter(n=>n.part===p.id).length} sfere${p.mirror?' · ⇋':''}</span><button data-eye="${p.id}" aria-label="Visibilità">${p.visible?'◉':'○'}</button></div>`).join('');
   [...list.children].forEach((el,i) => { el.querySelector('.nm').textContent = S.parts[i].name; });
   const p = partById(sel.part), on = !!p;
-  for(const id of ['#pName','#pColor','#pMirror','#pSides','#pRot','#pSegs','#pCap','#pFlip','#pCenter','#pDup','#pDel']) $(id).disabled = !on;
+  for(const id of ['#pName','#pColor','#pMirror','#pSides','#pRot','#pSegs','#pCap','#pCenter','#pDup','#pDel']) $(id).disabled = !on;
   if(p){ const set = (id, v) => { const el = $(id); if(document.activeElement!==el){ el.type==='checkbox' ? el.checked = v : el.value = v; } };
     set('#pName', p.name); set('#pColor', p.color); set('#pMirror', p.mirror); set('#pSides', p.sides); set('#pRot', p.rot); set('#pSegs', p.segs); set('#pCap', p.cap);
     $('#pSidesV').textContent = p.sides; $('#pRotV').textContent = (+p.rot).toFixed(2); $('#pSegsV').textContent = p.segs; }
   const n = sel.node ? NM.get(sel.node) : null;
   $('#nodeBox').style.display = n ? '' : 'none'; $('#nodeNone').style.display = n ? 'none' : '';
   if(n){ for(const [id,v] of [['#nR',n.r],['#nRn',n.r],['#nX',n.x],['#nY',n.y],['#nZ',n.z]]){ const el=$(id); if(document.activeElement!==el) el.value = (+v).toFixed(3); } }
+  $('#selInfo').textContent = sel.set.size > 1 ? `${sel.set.size} sfere selezionate: Sposta, Scala, Ruota e Gizmo agiscono su tutte.` : 'Rifletti e Simmetrizza senza selezione agiscono sulla parte.';
 }
 $('#parts').addEventListener('click', e => { const eye = e.target.closest('[data-eye]');
   if(eye){ const p = partById(+eye.dataset.eye); p.visible = !p.visible; changed(); return; }
@@ -962,7 +1163,7 @@ $('#parts').addEventListener('click', e => { const eye = e.target.closest('[data
 
 const bindOpt = (id, key, isChk, vid) => { const el = $(id); isChk ? el.checked = opts[key] : el.value = opts[key]; if(vid) $(vid).textContent = opts[key];
   el.addEventListener('input', () => { opts[key] = isChk ? el.checked : (el.type==='range' ? +el.value : el.value); if(vid) $(vid).textContent = opts[key]; saveOpts(); }); };
-bindOpt('#oBase','baseR',false,'#oBaseV'); bindOpt('#oSpace','spacing',false,'#oSpaceV'); bindOpt('#oPress','pressure',true); bindOpt('#oSimp','simplify',true); bindOpt('#oInput','inputMode',false);
+bindOpt('#oBase','baseR',false,'#oBaseV'); bindOpt('#oSpace','spacing',false,'#oSpaceV'); bindOpt('#oPress','pressure',true); bindOpt('#oSimp','simplify',true); bindOpt('#oInput','inputMode',false); bindOpt('#oKids','moveKids',true);
 
 let refTarget = null;
 for(const b of document.querySelectorAll('[data-r]')) b.onclick = () => { refTarget = b.dataset.r; $('#imgIn').click(); };
@@ -971,23 +1172,73 @@ $('#imgIn').onchange = () => { const f = $('#imgIn').files[0]; if(!f) return; co
   fr.onload = () => { setRef(refTarget, fr.result); if(!LS.set('ossatura.ref.'+refTarget, fr.result)) hint('Immagine troppo grande per essere ricordata'); setView(refTarget); }; fr.readAsDataURL(f); $('#imgIn').value = ''; };
 for(const [id,key] of [['#rOp','op'],['#rSc','sc'],['#rOy','oy'],['#rOx','ox']]){ const el = $(id); el.value = refCfg[key]; el.oninput = () => { refCfg[key] = +el.value; layoutRefs(); }; }
 
-/* ---------- files & export ---------- */
+/* ---------- project library (IndexedDB, inside the app) ---------- */
+const lib = {
+  db: null,
+  open(){ return this.db ? Promise.resolve(this.db) : new Promise((res, rej) => { try{ const r = indexedDB.open('concept3d', 1);
+    r.onupgradeneeded = () => r.result.createObjectStore('projects', {keyPath:'id'}); r.onsuccess = () => res(this.db = r.result); r.onerror = () => rej(r.error); }catch(e){ rej(e); } }); },
+  async tx(mode, fn){ const db = await this.open(); return new Promise((res, rej) => { const t = db.transaction('projects', mode), st = t.objectStore('projects'); const r = fn(st); t.oncomplete = () => res(r && r.result); t.onerror = () => rej(t.error); }); },
+  put(p){ return this.tx('readwrite', st => st.put(p)); },
+  all(){ return this.tx('readonly', st => st.getAll()); },
+  get(id){ return this.tx('readonly', st => st.get(id)); },
+  del(id){ return this.tx('readwrite', st => st.delete(id)); }
+};
+const newId = () => 'p' + Date.now().toString(36) + Math.random().toString(36).slice(2,6);
+let prj = Object.assign({id:newId(), name:'Senza titolo'}, JSON.parse(LS.get('concept3d.proj') || '{}'));
+LS.set('concept3d.proj', JSON.stringify(prj));
+try{ navigator.storage && navigator.storage.persist && navigator.storage.persist(); }catch(_){}
+async function saveToLib(thumb){ try{ await lib.put({id:prj.id, name:prj.name, updated:Date.now(), thumb, data:snapState()}); }catch(e){ console.warn('lib', e); } }
+function makeThumb(){ try{ const c = document.createElement('canvas'); c.width = 240; c.height = 180; const x = c.getContext('2d');
+  const s = Math.max(240/canvas.width, 180/canvas.height), w = canvas.width*s, h = canvas.height*s; x.fillStyle = '#1b1e24'; x.fillRect(0,0,240,180);
+  x.drawImage(canvas, (240-w)/2, (180-h)/2, w, h); return c.toDataURL('image/jpeg', 0.7); }catch(e){ return null; } }
+async function flushLib(){ clearTimeout(libT); renderer.render(scene, act); await saveToLib(makeThumb()); }
+function startProject(name, data){ prj = {id:newId(), name}; LS.set('concept3d.proj', JSON.stringify(prj)); undoStack.length = 0; redoStack.length = 0; updUndo();
+  if(data) restore(data); sel.node = null; sel.set.clear(); sel.part = S.parts[0]?.id ?? null; changed(); frameAll(); }
+async function openLib(){
+  $('#lib').hidden = false; const grid = $('#libGrid'); grid.innerHTML = '<div class="help">Caricamento…</div>';
+  let items = []; try{ await flushLib(); items = await lib.all(); }catch(e){ grid.innerHTML = '<div class="help">Libreria non disponibile in questo browser.</div>'; return; }
+  items.sort((a,b) => b.updated - a.updated);
+  const fmt = t => new Date(t).toLocaleString('it-IT', {day:'2-digit', month:'short', hour:'2-digit', minute:'2-digit'});
+  grid.innerHTML = items.map(p => `<div class="lp${p.id===prj.id?' cur':''}" data-id="${p.id}">${p.thumb ? '<img alt="">' : '<div class="noimg"></div>'}<div class="t"></div><div class="d">${fmt(p.updated)}</div>
+    <div class="a"><button data-la="open">Apri</button><button data-la="dup">Duplica</button><button data-la="del">Elimina</button></div></div>`).join('') || '<div class="help">Nessun progetto salvato.</div>';
+  [...grid.querySelectorAll('.lp')].forEach((el, i) => { el.querySelector('.t').textContent = items[i].name; const img = el.querySelector('img'); if(img) img.src = items[i].thumb; });
+}
+$('#libGrid').addEventListener('click', async e => { const b = e.target.closest('[data-la]'); if(!b) return; const id = b.closest('.lp').dataset.id, a = b.dataset.la;
+  if(a==='open'){ const p = await lib.get(id); if(!p) return; await flushLib(); prj = {id:p.id, name:p.name}; LS.set('concept3d.proj', JSON.stringify(prj));
+    undoStack.length = 0; redoStack.length = 0; updUndo(); restore(p.data); sel.node = null; sel.set.clear(); sel.part = S.parts[0]?.id ?? null; frameAll(); $('#lib').hidden = true; hint('Aperto: ' + p.name); }
+  else if(a==='dup'){ const p = await lib.get(id); if(!p) return; await lib.put(Object.assign({}, p, {id:newId(), name:p.name + ' copia', updated:Date.now()})); openLib(); }
+  else if(a==='del'){ if(b.dataset.armed){ if(id===prj.id){ hint('È il progetto aperto: aprine un altro prima'); return; } await lib.del(id); openLib(); }
+    else { b.dataset.armed = '1'; b.textContent = 'Conferma'; b.classList.add('on'); setTimeout(()=>{ if(b.isConnected){ delete b.dataset.armed; b.textContent = 'Elimina'; b.classList.remove('on'); } }, 2500); } } });
+$('#libClose').onclick = () => { $('#lib').hidden = true; };
+addEventListener('pagehide', () => { saveToLib(makeThumb()); });
+document.addEventListener('visibilitychange', () => { if(document.visibilityState==='hidden') saveToLib(makeThumb()); });
+
+/* ---------- delivering files: share sheet on iPad, download elsewhere ---------- */
 let dlns = null;
 if(window.claude && window.claude.use){ window.claude.use('downloads').then(d => { dlns = d; }).catch(()=>{}); }
 const SAFE = ['json','stl','zip','txt'];
+let pending = null;
 async function saveFile(name, data){
+  const blob = data instanceof Blob ? data : new Blob([data], {type:'application/octet-stream'});
   const ext = name.split('.').pop();
   if(dlns){
-    let fname = name, payload = data;
-    if(!SAFE.includes(ext)){ const bytes = typeof data==='string' ? new TextEncoder().encode(data) : new Uint8Array(await data.arrayBuffer());
-      payload = new Blob([zipStore(name, bytes)]); fname = name.replace(/\.[^.]+$/, '') + '_' + ext + '.zip'; }
+    let fname = name, payload = blob;
+    if(!SAFE.includes(ext)){ payload = new Blob([zipStore(name, new Uint8Array(await blob.arrayBuffer()))]); fname = name.replace(/\.[^.]+$/, '') + '_' + ext + '.zip'; }
     try{ await dlns.save({filename:fname, data:payload}); hint('Salvato: ' + fname); }
     catch(err){ hint(err && err.code==='declined' ? 'Salvataggio annullato' : 'Salvataggio non riuscito'); }
     return; }
-  const blob = data instanceof Blob ? data : new Blob([data], {type:'application/octet-stream'});
-  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove();
-  setTimeout(()=>URL.revokeObjectURL(a.href), 4000); hint('Esportato: ' + name);
+  pending = {name, blob};
+  const file = new File([blob], name, {type:'application/octet-stream'});
+  const canShare = !!(navigator.canShare && navigator.canShare({files:[file]}));
+  $('#shName').textContent = name; $('#shSize').textContent = (blob.size/1024).toFixed(1) + ' KB';
+  $('#shShare').style.display = canShare ? '' : 'none'; $('#shDl').classList.toggle('on', !canShare);
+  $('#sheet').hidden = false;
 }
+$('#shShare').onclick = async () => { if(!pending) return; const file = new File([pending.blob], pending.name, {type:'application/octet-stream'});
+  try{ await navigator.share({files:[file], title:pending.name}); $('#sheet').hidden = true; }catch(e){ if(e.name!=='AbortError') hint('Condivisione non riuscita: usa Scarica'); } };
+$('#shDl').onclick = () => { if(!pending) return; const a = document.createElement('a'); a.href = URL.createObjectURL(pending.blob); a.download = pending.name; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(()=>URL.revokeObjectURL(a.href), 4000); $('#sheet').hidden = true; };
+$('#shClose').onclick = () => { $('#sheet').hidden = true; };
 const CRC = (() => { const t = new Uint32Array(256); for(let n=0;n<256;n++){ let c=n; for(let k=0;k<8;k++) c = c&1 ? 0xEDB88320^(c>>>1) : c>>>1; t[n]=c>>>0; } return t; })();
 function zipStore(name, data){ let crc = 0xFFFFFFFF; for(const b of data) crc = CRC[(crc^b)&255]^(crc>>>8); crc = (crc^0xFFFFFFFF)>>>0;
   const nm = new TextEncoder().encode(name), lh = new DataView(new ArrayBuffer(30)), ch = new DataView(new ArrayBuffer(46)), en = new DataView(new ArrayBuffer(22));
@@ -996,9 +1247,11 @@ function zipStore(name, data){ let crc = 0xFFFFFFFF; for(const b of data) crc = 
   const off = 30+nm.length+data.length;
   en.setUint32(0,0x06054b50,true); en.setUint16(8,1,true); en.setUint16(10,1,true); en.setUint32(12,46+nm.length,true); en.setUint32(16,off,true);
   return new Blob([lh, nm, data, ch, nm, en]); }
+
+/* ---------- export ---------- */
 const safeName = s => (s||'parte').replace(/[^\w\-]+/g,'_');
 function exportParts(){ return S.parts.filter(p=>p.visible).map(p => ({p, g:buildPart(p)})).filter(o=>o.g.faces.length); }
-function toOBJ(){ let s = '# Ossatura — modellatore low poly\n# Y in alto, unità = metri\n', off = 1;
+function toOBJ(){ let s = '# Concept3D — modellatore low poly\n# Y in alto, unità = metri\n', off = 1;
   for(const {p,g} of exportParts()){ s += `o ${safeName(p.name)}\n`;
     for(let i=0;i<g.pos.length;i+=3) s += `v ${g.pos[i].toFixed(5)} ${g.pos[i+1].toFixed(5)} ${g.pos[i+2].toFixed(5)}\n`;
     s += 's off\n'; for(const f of g.faces) s += 'f ' + f.map(i=>i+off).join(' ') + '\n'; off += g.pos.length/3; }
@@ -1008,35 +1261,182 @@ function toSTL(){ const tris = []; for(const {g} of exportParts()){ const idx = 
   for(const t of tris){ const a=new V3(...t[0]), b=new V3(...t[1]), c=new V3(...t[2]), n=b.clone().sub(a).cross(c.clone().sub(a)).normalize();
     for(const v of [[n.x,n.y,n.z], ...t]){ dv.setFloat32(o,v[0],true); dv.setFloat32(o+4,-v[2],true); dv.setFloat32(o+8,v[1],true); o+=12; } o+=2; }
   return new Blob([buf]); }
-async function toGLB(){
+
+/* Rig from the skeleton: every link (parent → child) becomes a bone from the parent sphere to the child,
+   each component gets a root bone, leaves get an "_end" joint. Names follow Blender's .L/.R convention
+   (+X = .L) so X-Mirror and Symmetrize work. Skin weights: distance to each bone's capsule, 4 influences. */
+function buildRig(parts){
+  const vn = [], byKey = new Map(), vedges = [];
+  for(const {p} of parts){ const ns = S.nodes.filter(n=>n.part===p.id);
+    for(const mir of p.mirror ? [false,true] : [false]) for(const n of ns){ if(mir && Math.abs(n.x)<1e-4) continue;
+      const v = {key:(mir?'m':'')+n.id, part:p, pos:new V3(mir?-n.x:n.x, n.y, n.z), r:n.r, root:!!n.root, id:n.id}; vn.push(v); byKey.set(v.key, v); }
+    for(const [a,b] of S.edges){ const A = NM.get(a); if(!A || A.part!==p.id) continue;
+      for(const mir of p.mirror ? [false,true] : [false]){ const ka = (mir && Math.abs(A.x)>=1e-4 ? 'm':'')+a, B = NM.get(b), kb = (mir && Math.abs(B.x)>=1e-4 ? 'm':'')+b;
+        if(mir && !ka.startsWith('m') && !kb.startsWith('m')) continue; vedges.push([ka, kb]); } } }
+  const nb = new Map(vn.map(v=>[v.key, []])); for(const [a,b] of vedges){ nb.get(a)?.push(b); nb.get(b)?.push(a); }
+  const parent = new Map(), order = [], seen = new Set();
+  for(const v of vn){ if(seen.has(v.key)) continue; const comp = [], st = [v.key]; seen.add(v.key);
+    while(st.length){ const k = st.pop(); comp.push(k); for(const m of nb.get(k)) if(!seen.has(m)){ seen.add(m); st.push(m); } }
+    const root = comp.find(k => byKey.get(k).root) ?? comp.sort((a,b)=>byKey.get(a).id-byKey.get(b).id || a.length-b.length)[0];
+    parent.set(root, null); const q = [root], vis = new Set([root]);
+    while(q.length){ const k = q.shift(); order.push(k); for(const m of nb.get(k)) if(!vis.has(m)){ vis.add(m); parent.set(m, k); q.push(m); } } }
+  // names: number per node, twins (mirror on X) share the number
+  const num = new Map(), counters = new Map(); const nextNum = p => { const c = (counters.get(p.id)||0)+1; counters.set(p.id, c); return c; };
+  const partnerOf = v => vn.find(o => o!==v && o.part===v.part && Math.abs(o.pos.x + v.pos.x) < 2e-3 && Math.abs(o.pos.y - v.pos.y) < 2e-3 && Math.abs(o.pos.z - v.pos.z) < 2e-3);
+  for(const k of order){ const v = byKey.get(k); if(v.pos.x < -1e-4) continue; num.set(k, nextNum(v.part)); }
+  for(const k of order){ const v = byKey.get(k); if(num.has(k)) continue; const pr = partnerOf(v); num.set(k, pr && num.has(pr.key) ? num.get(pr.key) : nextNum(v.part)); }
+  const side = v => v.pos.x > 1e-4 ? '.L' : v.pos.x < -1e-4 ? '.R' : '';
+  const base = k => { const v = byKey.get(k); return `${safeName(v.part.name)}_${String(num.get(k)).padStart(2,'0')}`; };
+  const joints = [], jOf = new Map(), Y = new V3(0,1,0), used = new Set();
+  const uniq = n => { let s = n, i = 2; while(used.has(s)) s = n + '_' + (i++); used.add(s); return s; };
+  const addJ = (name, par, gp, gq, seg) => { joints.push({name:uniq(name), parent:par, gp, gq, seg}); return joints.length-1; };
+  for(const k of order){ const v = byKey.get(k), pk = parent.get(k);
+    if(pk==null){ jOf.set(k, addJ(`${safeName(v.part.name)}_root${side(v)}`, -1, v.pos.clone(), new THREE.Quaternion(), {a:v.pos, b:v.pos, ra:v.r, rb:v.r, part:v.part.id})); continue; }
+    const pv = byKey.get(pk), d = v.pos.clone().sub(pv.pos), q = d.lengthSq() > 1e-10 ? new THREE.Quaternion().setFromUnitVectors(Y, d.clone().normalize()) : new THREE.Quaternion();
+    jOf.set(k, addJ(base(k) + side(v), jOf.get(pk), pv.pos.clone(), q, {a:pv.pos, b:v.pos, ra:pv.r, rb:v.r, part:v.part.id})); }
+  for(const k of order){ if(parent.get(k)==null) continue; if(nb.get(k).some(m => parent.get(m)===k)) continue;
+    const v = byKey.get(k), j = joints[jOf.get(k)]; addJ(base(k) + '_end' + side(v), jOf.get(k), v.pos.clone(), j.gq.clone(), null); }
+  for(const j of joints){ if(j.parent < 0){ j.lp = j.gp.clone(); j.lq = j.gq.clone(); continue; }
+    const pj = joints[j.parent], inv = pj.gq.clone().invert(); j.lp = j.gp.clone().sub(pj.gp).applyQuaternion(inv); j.lq = inv.multiply(j.gq); }
+  return joints;
+}
+function skinWeights(g, partId, joints){
+  const cand = joints.map((j,i)=>[j,i]).filter(([j]) => j.seg && j.seg.part===partId);
+  const nv = g.pos.length/3, idx = new Uint16Array(nv*4), w = new Float32Array(nv*4), v = new V3(), ab = new V3(), av = new V3();
+  for(let i=0;i<nv;i++){ v.set(g.pos[i*3], g.pos[i*3+1], g.pos[i*3+2]);
+    const sc = cand.map(([j,ji]) => { const s = j.seg; ab.copy(s.b).sub(s.a); const L2 = ab.lengthSq(); av.copy(v).sub(s.a);
+      const t = L2 > 1e-12 ? clamp(av.dot(ab)/L2, 0, 1) : 0, r = s.ra + (s.rb-s.ra)*t, d = av.addScaledVector(ab, -t).length();
+      return [ji, Math.max(0, d - r), r]; }).sort((a,b)=>a[1]-b[1]).slice(0,4);
+    let ws = sc.map(([,s,r]) => 1/Math.pow(s + 0.2*r + 1e-4, 3)), tot = ws.reduce((a,b)=>a+b, 0);
+    ws = ws.map(x => x/tot); ws = ws.map(x => x < 0.04 ? 0 : x); tot = ws.reduce((a,b)=>a+b, 0) || 1;
+    sc.forEach(([ji], k) => { idx[i*4+k] = ji; w[i*4+k] = ws[k]/tot; }); }
+  return {idx, w};
+}
+
+async function toGLB(rig){
   const {GLTFExporter} = await import('three/addons/exporters/GLTFExporter.js');
-  const sc = new THREE.Scene(); const flat = $('#xFlat').checked;
-  for(const {p,g} of exportParts()){ let geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(g.pos,3)); geo.setIndex(triIndex(g.faces));
+  const sc = new THREE.Scene(), flat = $('#xFlat').checked, parts = exportParts();
+  let joints = null, bones = null, skeleton = null;
+  if(rig){ joints = buildRig(parts); const arm = new THREE.Object3D(); arm.name = 'Armature'; sc.add(arm);
+    bones = joints.map(j => { const b = new THREE.Bone(); b.name = j.name; b.position.copy(j.lp); b.quaternion.copy(j.lq); return b; });
+    joints.forEach((j,i) => (j.parent < 0 ? arm : bones[j.parent]).add(bones[i])); sc.updateMatrixWorld(true); skeleton = new THREE.Skeleton(bones); }
+  for(const {p,g} of parts){ let geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(g.pos,3)); geo.setIndex(triIndex(g.faces));
+    if(rig){ const sw = skinWeights(g, p.id, joints); geo.setAttribute('skinIndex', new THREE.Uint16BufferAttribute(sw.idx, 4)); geo.setAttribute('skinWeight', new THREE.Float32BufferAttribute(sw.w, 4)); }
     if(flat) geo = geo.toNonIndexed(); geo.computeVertexNormals();
-    const m = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({color:p.color, roughness:0.85, metalness:0})); m.name = safeName(p.name); m.material.name = safeName(p.name); sc.add(m); }
+    const mat = new THREE.MeshStandardMaterial({color:p.color, roughness:0.85, metalness:0}); mat.name = safeName(p.name);
+    const m = rig ? new THREE.SkinnedMesh(geo, mat) : new THREE.Mesh(geo, mat); m.name = safeName(p.name); sc.add(m);
+    if(rig){ m.bind(skeleton, m.matrixWorld); } }
   return new Promise((res, rej) => new GLTFExporter().parse(sc, r => res(new Blob([r])), rej, {binary:true}));
 }
-function stamp(){ const d = new Date(), z = n => String(n).padStart(2,'0'); return `${d.getFullYear()}${z(d.getMonth()+1)}${z(d.getDate())}_${z(d.getHours())}${z(d.getMinutes())}`; }
-async function fileAction(a){
-  if(a==='new'){ pushUndo(); S = {parts:[], nodes:[], edges:[], nextId:1}; reindex(); const p = addPart('Corpo'); addNode(p.id, new V3(0,0.8,0), 0.25); sel.node = null; changed(); frameAll(); hint('Nuovo progetto: premi sulla sfera e trascina per creare le figlie'); }
-  else if(a==='example'){ pushUndo(); loadExample(); frameAll(); }
-  else if(a==='open') $('#fileIn').click();
-  else if(a==='save') saveFile(`ossatura_${stamp()}.json`, JSON.stringify({app:'ossatura', v:1, ...JSON.parse(snapState())}, null, 1));
-  else if(!exportParts().length) hint('Niente da esportare');
-  else if(a==='obj') saveFile(`ossatura_${stamp()}.obj`, toOBJ());
-  else if(a==='stl') saveFile(`ossatura_${stamp()}.stl`, toSTL());
-  else if(a==='glb'){ try{ saveFile(`ossatura_${stamp()}.glb`, await toGLB()); }catch(err){ hint('Errore export GLB'); console.error(err); } }
-}
-$('#fileIn').onchange = () => { const f = $('#fileIn').files[0]; if(!f) return; f.text().then(t => { try{ const o = JSON.parse(t); if(!Array.isArray(o.nodes)) throw 0;
-  pushUndo(); restore(JSON.stringify(o)); sel.part = S.parts[0]?.id ?? null; frameAll(); hint('Progetto aperto'); }catch(_){ hint('File non valido'); } }); $('#fileIn').value = ''; };
 
-// sample creature: one part, built like a ZSphere armature (single connected skin, X symmetry)
+/* Binary FBX 7.4 writer (mesh + LimbNode armature + Skin/Cluster deformers + BindPose) */
+function toFBX(){
+  const parts = exportParts(), joints = buildRig(parts), flat = $('#xFlat').checked;
+  let uid = 100000; const id = () => ++uid;
+  const N = (n, p=[], c=[]) => ({n, p, c});
+  const I = v => ({t:'I', v}), L = v => ({t:'L', v}), D = v => ({t:'D', v}), Sx = v => ({t:'S', v}), C = v => ({t:'C', v});
+  const ai = v => ({t:'i', v}), ad = v => ({t:'d', v});
+  const P = (name, type, label, flags, ...vals) => N('P', [Sx(name), Sx(type), Sx(label), Sx(flags), ...vals]);
+  const objName = (name, cls) => name + '\x00\x01' + cls;
+  const deg = q => { const e = new THREE.Euler().setFromQuaternion(q, 'ZYX'); return [e.x, e.y, e.z].map(a => THREE.MathUtils.radToDeg(a)); };
+  const objects = [], conns = [], poseNodes = [];
+  const OO = (a, b) => conns.push(N('C', [Sx('OO'), L(a), L(b)]));
+  const armId = id();
+  objects.push(N('Model', [L(armId), Sx(objName('Armature','Model')), Sx('Null')], [N('Version',[I(232)]), N('Properties70', [], []), N('Shading',[C(1)]), N('Culling',[Sx('CullingOff')])]));
+  OO(armId, 0);
+  const jIds = joints.map(() => id()), gMat = joints.map(j => new THREE.Matrix4().compose(j.gp, j.gq, new V3(1,1,1)));
+  joints.forEach((j, i) => { const attr = id(), r = deg(j.lq);
+    objects.push(N('NodeAttribute', [L(attr), Sx(objName(j.name,'NodeAttribute')), Sx('LimbNode')], [N('Properties70', [], [P('Size','double','Number','',D(1))]), N('TypeFlags',[Sx('Skeleton')])]));
+    objects.push(N('Model', [L(jIds[i]), Sx(objName(j.name,'Model')), Sx('LimbNode')], [N('Version',[I(232)]), N('Properties70', [], [
+      P('Lcl Translation','Lcl Translation','','A',D(j.lp.x),D(j.lp.y),D(j.lp.z)), P('Lcl Rotation','Lcl Rotation','','A',D(r[0]),D(r[1]),D(r[2])), P('Lcl Scaling','Lcl Scaling','','A',D(1),D(1),D(1))]),
+      N('Shading',[C(1)]), N('Culling',[Sx('CullingOff')])]));
+    OO(attr, jIds[i]); OO(jIds[i], j.parent < 0 ? armId : jIds[j.parent]);
+    poseNodes.push(N('PoseNode', [], [N('Node',[L(jIds[i])]), N('Matrix',[ad([...gMat[i].elements])])])); });
+  for(const {p, g} of parts){
+    const geoId = id(), modId = id(), matId = id(), skinId = id(), nm = safeName(p.name);
+    const pvi = []; for(const f of g.faces) f.forEach((v, k) => pvi.push(k===f.length-1 ? -v-1 : v));
+    const geoKids = [N('Properties70'), N('GeometryVersion',[I(124)]), N('Vertices',[ad(g.pos)]), N('PolygonVertexIndex',[ai(pvi)])];
+    if(flat){ const nrm = []; for(const f of g.faces){ const a = new V3(...g.pos.slice(f[0]*3,f[0]*3+3)), n = new V3();
+        for(let k=1;k<f.length-1;k++){ const b = new V3(...g.pos.slice(f[k]*3,f[k]*3+3)), c = new V3(...g.pos.slice(f[k+1]*3,f[k+1]*3+3)); n.add(b.sub(a).cross(c.sub(a))); }
+        n.normalize(); for(let k=0;k<f.length;k++) nrm.push(n.x, n.y, n.z); }
+      geoKids.push(N('LayerElementNormal',[I(0)],[N('Version',[I(101)]), N('Name',[Sx('')]), N('MappingInformationType',[Sx('ByPolygonVertex')]), N('ReferenceInformationType',[Sx('Direct')]), N('Normals',[ad(nrm)])])); }
+    geoKids.push(N('LayerElementMaterial',[I(0)],[N('Version',[I(101)]), N('Name',[Sx('')]), N('MappingInformationType',[Sx('AllSame')]), N('ReferenceInformationType',[Sx('IndexToDirect')]), N('Materials',[ai([0])])]));
+    geoKids.push(N('Layer',[I(0)],[N('Version',[I(100)]), ...(flat ? [N('LayerElement',[],[N('Type',[Sx('LayerElementNormal')]), N('TypedIndex',[I(0)])])] : []), N('LayerElement',[],[N('Type',[Sx('LayerElementMaterial')]), N('TypedIndex',[I(0)])])]));
+    objects.push(N('Geometry', [L(geoId), Sx(objName(nm,'Geometry')), Sx('Mesh')], geoKids));
+    objects.push(N('Model', [L(modId), Sx(objName(nm,'Model')), Sx('Mesh')], [N('Version',[I(232)]), N('Properties70'), N('Shading',[C(1)]), N('Culling',[Sx('CullingOff')])]));
+    const col = new THREE.Color(p.color);
+    objects.push(N('Material', [L(matId), Sx(objName(nm,'Material')), Sx('')], [N('Version',[I(102)]), N('ShadingModel',[Sx('lambert')]), N('MultiLayer',[I(0)]),
+      N('Properties70', [], [P('DiffuseColor','Color','','A',D(col.r),D(col.g),D(col.b)), P('DiffuseFactor','Number','','A',D(1))])]));
+    OO(modId, 0); OO(geoId, modId); OO(matId, modId);
+    poseNodes.push(N('PoseNode', [], [N('Node',[L(modId)]), N('Matrix',[ad([...new THREE.Matrix4().elements])])]));
+    const sw = skinWeights(g, p.id, joints), per = joints.map(() => ({i:[], w:[]}));
+    for(let v=0; v<sw.idx.length/4; v++) for(let k=0;k<4;k++){ const wt = sw.w[v*4+k]; if(wt > 0){ per[sw.idx[v*4+k]].i.push(v); per[sw.idx[v*4+k]].w.push(wt); } }
+    objects.push(N('Deformer', [L(skinId), Sx(objName(nm,'Deformer')), Sx('Skin')], [N('Version',[I(101)]), N('Link_DeformAcuracy',[D(50)])]));
+    OO(skinId, geoId);
+    per.forEach((c, ji) => { if(!c.i.length) return; const cid = id();
+      objects.push(N('Deformer', [L(cid), Sx(objName(joints[ji].name,'SubDeformer')), Sx('Cluster')], [N('Version',[I(100)]), N('UserData',[Sx(''),Sx('')]),
+        N('Indexes',[ai(c.i)]), N('Weights',[ad(c.w)]), N('Transform',[ad([...gMat[ji].clone().invert().elements])]), N('TransformLink',[ad([...gMat[ji].elements])])]));
+      OO(cid, skinId); OO(jIds[ji], cid); }); }
+  const poseId = id();
+  objects.push(N('Pose', [L(poseId), Sx(objName('BindPose','Pose')), Sx('BindPose')], [N('Type',[Sx('BindPose')]), N('Version',[I(100)]), N('NbPoseNodes',[I(poseNodes.length)]), ...poseNodes]));
+  const gs = N('GlobalSettings', [], [N('Version',[I(1000)]), N('Properties70', [], [
+    P('UpAxis','int','Integer','',I(1)), P('UpAxisSign','int','Integer','',I(1)), P('FrontAxis','int','Integer','',I(2)), P('FrontAxisSign','int','Integer','',I(1)),
+    P('CoordAxis','int','Integer','',I(0)), P('CoordAxisSign','int','Integer','',I(1)), P('OriginalUpAxis','int','Integer','',I(1)), P('OriginalUpAxisSign','int','Integer','',I(1)),
+    P('UnitScaleFactor','double','Number','',D(100)), P('OriginalUnitScaleFactor','double','Number','',D(100))])]);
+  const header = N('FBXHeaderExtension', [], [N('FBXHeaderVersion',[I(1003)]), N('FBXVersion',[I(7400)]), N('Creator',[Sx('Concept3D')])]);
+  const root = [header, N('Creator',[Sx('Concept3D')]), gs, N('Documents',[],[N('Count',[I(0)])]), N('References'), N('Definitions',[],[N('Version',[I(100)]), N('Count',[I(0)])]),
+    N('Objects', [], objects), N('Connections', [], conns)];
+  return new Blob([fbxEncode(root)]);
+}
+function fbxEncode(root){
+  const te = new TextEncoder();
+  const psize = p => { switch(p.t){ case 'C': return 2; case 'I': return 5; case 'D': case 'L': return 9; case 'S': return 5 + te.encode(p.v).length;
+    case 'i': return 13 + 4*p.v.length; case 'd': return 13 + 8*p.v.length; } throw new Error('fbx prop ' + p.t); };
+  const nsize = n => { let s = 13 + n.n.length; for(const p of n.p) s += psize(p); if(n.c.length){ for(const c of n.c) s += nsize(c); s += 13; } return s; };
+  let total = 27; for(const n of root) total += nsize(n); total += 13 + 16 + 16 + 4 + 120 + 16;
+  const buf = new ArrayBuffer(total + 32), dv = new DataView(buf), u8 = new Uint8Array(buf); let o = 0;
+  const str = s => { const b = te.encode(s); u8.set(b, o); o += b.length; };
+  str('Kaydara FBX Binary  '); u8[o++] = 0; u8[o++] = 0x1a; u8[o++] = 0; dv.setUint32(o, 7400, true); o += 4;
+  const wprop = p => { u8[o++] = p.t.charCodeAt(0);
+    switch(p.t){ case 'C': u8[o++] = p.v ? 1 : 0; break; case 'I': dv.setInt32(o, p.v, true); o += 4; break; case 'D': dv.setFloat64(o, p.v, true); o += 8; break;
+      case 'L': dv.setBigInt64(o, BigInt(p.v), true); o += 8; break; case 'S': { const b = te.encode(p.v); dv.setUint32(o, b.length, true); o += 4; u8.set(b, o); o += b.length; break; }
+      case 'i': dv.setUint32(o, p.v.length, true); dv.setUint32(o+4, 0, true); dv.setUint32(o+8, p.v.length*4, true); o += 12; for(const x of p.v){ dv.setInt32(o, x, true); o += 4; } break;
+      case 'd': dv.setUint32(o, p.v.length, true); dv.setUint32(o+4, 0, true); dv.setUint32(o+8, p.v.length*8, true); o += 12; for(const x of p.v){ dv.setFloat64(o, x, true); o += 8; } break; } };
+  const wnode = n => { const start = o, end = start + nsize(n); let pl = 0; for(const p of n.p) pl += psize(p);
+    dv.setUint32(o, end, true); dv.setUint32(o+4, n.p.length, true); dv.setUint32(o+8, pl, true); u8[o+12] = n.n.length; o += 13; str(n.n);
+    for(const p of n.p) wprop(p); if(n.c.length){ for(const c of n.c) wnode(c); o += 13; } };
+  for(const n of root) wnode(n);
+  o += 13;
+  u8.set([0xfa,0xbc,0xab,0x09,0xd0,0xc8,0xd4,0x66,0xb1,0x76,0xfb,0x83,0x1c,0xf7,0x26,0x7e], o); o += 16;
+  let pad = ((o + 15) & ~15) - o; if(pad===0) pad = 16; o += pad;
+  dv.setUint32(o, 0, true); o += 4; dv.setUint32(o, 7400, true); o += 4; o += 120;
+  u8.set([0xf8,0x5a,0x8c,0x6a,0xde,0xf5,0xd9,0x7e,0xec,0xe9,0x0c,0xe3,0x75,0x8f,0x29,0x0b], o); o += 16;
+  return buf.slice(0, o);
+}
+// default empty children / props for N()
+function stamp(){ const d = new Date(), z = n => String(n).padStart(2,'0'); return `${d.getFullYear()}${z(d.getMonth()+1)}${z(d.getDate())}_${z(d.getHours())}${z(d.getMinutes())}`; }
+const fname = ext => `${safeName(prj.name)}_${stamp()}.${ext}`;
+async function fileAction(a){
+  if(a==='new'){ await flushLib(); S = {parts:[], nodes:[], edges:[], nextId:1}; reindex(); const p = addPart('Corpo'); addNode(p.id, new V3(0,0.8,0), 0.25); startProject('Senza titolo'); hint('Nuovo progetto: premi sulla sfera e trascina per creare le figlie'); }
+  else if(a==='example'){ await flushLib(); loadExample(); startProject('Esempio'); }
+  else if(a==='library') openLib();
+  else if(a==='open') $('#fileIn').click();
+  else if(a==='save') saveFile(fname('json'), JSON.stringify({app:'concept3d', v:VERSION, name:prj.name, ...JSON.parse(snapState())}, null, 1));
+  else if(!exportParts().length) hint('Niente da esportare');
+  else if(a==='obj') saveFile(fname('obj'), toOBJ());
+  else if(a==='stl') saveFile(fname('stl'), toSTL());
+  else if(a==='fbx'){ try{ saveFile(fname('fbx'), toFBX()); }catch(err){ hint('Errore export FBX'); console.error(err); } }
+  else if(a==='glb' || a==='glbrig'){ try{ saveFile(fname('glb'), await toGLB(a==='glbrig')); }catch(err){ hint('Errore export GLB'); console.error(err); } }
+}
+$('#fileIn').onchange = () => { const f = $('#fileIn').files[0]; if(!f) return; f.text().then(async t => { try{ const o = JSON.parse(t); if(!Array.isArray(o.nodes)) throw 0;
+  await flushLib(); startProject(o.name || f.name.replace(/\.json$/i,'').replace(/_\d{8}_\d{4}$/,''), JSON.stringify(o)); hint('Progetto aperto e aggiunto ai recenti'); }catch(_){ hint('File non valido'); } }); $('#fileIn').value = ''; };
+
 function loadExample(){
   S = {parts:[], nodes:[], edges:[], nextId:1}; reindex();
   const body = addPart('Creatura'); Object.assign(body, {sides:6, rot:0.5, cap:'round', segs:2});
-  const N = (x,y,z,r) => addNode(body.id, new V3(x,y,z), r);
-  const chain = (from, pts) => { let prev = from; for(const q of pts){ const n = N(...q); if(prev) addEdge(prev.id, n.id); prev = n; } };
-  const spine = [[0,0.62,-0.42,0.16],[0,0.62,-0.08,0.28],[0,0.72,0.24,0.24],[0,0.95,0.42,0.25],[0,0.9,0.7,0.13]].map(q => N(...q));
+  const Nn = (x,y,z,r) => addNode(body.id, new V3(x,y,z), r);
+  const chain = (from, pts) => { let prev = from; for(const q of pts){ const n = Nn(...q); if(prev) addEdge(prev.id, n.id); prev = n; } };
+  const spine = [[0,0.62,-0.42,0.16],[0,0.62,-0.08,0.28],[0,0.72,0.24,0.24],[0,0.95,0.42,0.25],[0,0.9,0.7,0.13]].map(q => Nn(...q));
   for(let i=1;i<spine.length;i++) addEdge(spine[i-1].id, spine[i].id);
   spine[1].root = true;
   for(const s of [1,-1]){
@@ -1044,32 +1444,31 @@ function loadExample(){
     chain(spine[1], [[0.17*s,0.55,-0.2,0.11],[0.26*s,0.29,-0.3,0.09],[0.25*s,0.05,-0.22,0.075]]);
     chain(spine[3], [[0.12*s,1.12,0.4,0.07],[0.21*s,1.32,0.33,0.045]]); }
   chain(spine[0], [[0,0.82,-0.66,0.06],[0,1.0,-0.68,0.04]]);
-  sel.part = body.id; sel.node = null; changed();
+  sel.part = body.id; sel.node = null; sel.set.clear(); changed();
 }
 
 /* ---------- loop ---------- */
 function resize(){ W = Math.max(1, view.clientWidth); H = Math.max(1, view.clientHeight); renderer.setSize(W, H, false);
   const d = Math.min(devicePixelRatio, 2); ov.width = W*d; ov.height = H*d; redraw(); }
 new ResizeObserver(resize).observe(view);
-let lastSel = null;
 function frame(){
   requestAnimationFrame(frame);
-  if(opts.disp==='spheres' && lastSel!==sel.node){ lastSel = sel.node; meshDirty = true; }
   if(meshDirty){ rebuildMeshes(); meshDirty = false; needs = true; }
   if(!needs) return; needs = false;
   updateCamera(); renderer.render(scene, act); drawOverlay();
+  if(thumbWanted){ thumbWanted = false; saveToLib(makeThumb()); }
   const vn = {persp:'3D', front:'Fronte', side:'Lato', top:'Sopra'}[cam.view];
-  $('#status').textContent = `${vn} · ${S.nodes.length} sfere · ${stats.polys} facce · ${stats.tris} triangoli` + (opts.sym ? ' · Simm. X' : '') + (pencilMode() ? ' · Pencil' : '') + ' · v' + VERSION;
+  $('#status').textContent = `${prj.name} · ${vn} · ${S.nodes.length} sfere · ${stats.polys} facce · ${stats.tris} tri` + (opts.sym ? ' · Simm. ' + sa().toUpperCase() : '') + (pencilMode() ? ' · Pencil' : '') + ' · v' + VERSION;
 }
 
 const saved = LS.get('ossatura.project');
 if(saved){ try{ restore(saved); sel.part = S.parts[0]?.id ?? null; }catch(_){ loadExample(); } } else loadExample();
 for(const k of ['front','side']){ const src = LS.get('ossatura.ref.'+k); if(src) setRef(k, src); }
-layoutRefs(); resize(); frameAll(); updUndo(); setTool('draw'); setDisp(opts.disp); frame();
+layoutRefs(); resize(); frameAll(); updUndo(); setTool('draw'); setDisp(opts.disp); setGizmo(opts.gizmo); setGMode(opts.gmode); frame();
 window.__ossReady = true;
 canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); hint('Contesto grafico perso, ripristino…'); });
 canvas.addEventListener('webglcontextrestored', () => { meshDirty = true; redraw(); });
-window.__oss = {get S(){return S;}, buildPart, NM, fileAction, setView, setTool, setDisp, proj:(x,y,z)=>{ updateCamera(); return proj(x,y,z); }, tree, twinOf};
+window.__oss = {HUBDBG, cam, redraw, get S(){return S;}, buildPart, NM, fileAction, setView, setTool, setDisp, proj:(x,y,z)=>{ updateCamera(); return proj(x,y,z); }, tree, twinOf, toFBX, toGLB, restore:(j)=>{ restore(j); frameAll(); }, sel, selectSet, setGizmo, reflectSel, symmetrizeSel};
 
 if('serviceWorker' in navigator && (location.protocol==='https:' || location.hostname==='localhost') && !window.claude){ navigator.serviceWorker.register('sw.js', {updateViaCache:'none'}).then(r => r.update()).catch(()=>{}); }
 }

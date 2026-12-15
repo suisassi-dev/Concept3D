@@ -1,10 +1,48 @@
-const CACHE = 'ossatura-v1';
-const ASSETS = ['./','./index.html','./manifest.json','./vendor/three.module.min.js','./vendor/jsm/exporters/GLTFExporter.js','./icons/icon-180.png','./icons/icon-192.png','./icons/icon-512.png'];
-self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS))); self.skipWaiting(); });
-self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k))))); self.clients.claim(); });
+// Ossatura service worker — network-first, cache come riserva offline.
+const CACHE = 'ossatura-v2';
+const ASSETS = ['./', './index.html', './manifest.json', './vendor/three.module.min.js', './vendor/jsm/exporters/GLTFExporter.js',
+  './icons/icon-180.png', './icons/icon-192.png', './icons/icon-512.png'];
+
+// Safari rifiuta risposte "redirected" servite dal SW: ricostruiscile pulite.
+async function clean(res) {
+  if (!res || !res.redirected) return res;
+  const body = await res.blob();
+  return new Response(body, { status: res.status, statusText: res.statusText, headers: res.headers });
+}
+
+self.addEventListener('install', e => {
+  e.waitUntil((async () => {
+    const c = await caches.open(CACHE);
+    await Promise.all(ASSETS.map(async u => {
+      try { const r = await fetch(u, { cache: 'reload' }); if (r.ok) await c.put(u, await clean(r)); } catch (_) {}
+    }));
+    await self.skipWaiting();
+  })());
+});
+
+self.addEventListener('activate', e => {
+  e.waitUntil((async () => {
+    for (const k of await caches.keys()) if (k !== CACHE) await caches.delete(k);
+    await self.clients.claim();
+  })());
+});
+
 self.addEventListener('fetch', e => {
-  if (e.request.method !== 'GET') return;
-  e.respondWith(caches.match(e.request, {ignoreSearch:true}).then(r => r || fetch(e.request).then(res => {
-    if (res.ok && new URL(e.request.url).origin === location.origin) { const cp = res.clone(); caches.open(CACHE).then(c => c.put(e.request, cp)); }
-    return res; }).catch(() => caches.match('./index.html'))));
+  const req = e.request;
+  if (req.method !== 'GET' || new URL(req.url).origin !== location.origin) return;
+  const nav = req.mode === 'navigate';
+  e.respondWith((async () => {
+    const c = await caches.open(CACHE);
+    try {
+      const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), 4000);
+      const res = await clean(await fetch(req, { signal: ctl.signal, cache: 'no-cache' }));
+      clearTimeout(t);
+      if (res.ok) c.put(nav ? './index.html' : req, res.clone());
+      return res;
+    } catch (_) {
+      const hit = await c.match(nav ? './index.html' : req, { ignoreSearch: true });
+      if (hit) return hit;
+      return new Response('Offline: risorsa non in cache', { status: 504 });
+    }
+  })());
 });

@@ -189,12 +189,33 @@ input[type=text],input[type=number]{-webkit-user-select:text;user-select:text}
 <input type="file" id="fileIn" accept=".json,application/json" hidden>
 <input type="file" id="imgIn" accept="image/*" hidden>
 
+<div id="err" hidden><div><b>Ossatura non è partita correttamente</b><pre id="errMsg"></pre>
+<button id="errReset">Svuota cache e ricarica</button> <button onclick="location.reload()">Ricarica</button></div></div>
+<style>#err{position:fixed;inset:0;z-index:99;background:#000d;display:flex;align-items:center;justify-content:center;padding:20px}#err[hidden]{display:none}
+#err>div{background:var(--pan);border:1px solid var(--line);border-radius:14px;padding:18px;max-width:560px}#err pre{white-space:pre-wrap;font-size:12px;color:#ffb08a;max-height:40vh;overflow:auto;-webkit-user-select:text;user-select:text}</style>
+<script>
+(function(){
+  var log=[];
+  function show(m){ log.push(m); var e=document.getElementById('err'); document.getElementById('errMsg').textContent=log.join('\n')+'\n\n'+navigator.userAgent+(navigator.standalone?' · Home':''); e.hidden=false; }
+  window.__ossFail=show;
+  window.addEventListener('error',function(e){ show('Errore: '+(e.message||(e.target&&(e.target.src||e.target.href))||'sconosciuto')+(e.filename?' @ '+e.filename.split('/').pop()+':'+e.lineno:'')); },true);
+  window.addEventListener('unhandledrejection',function(e){ show('Promise: '+(e.reason&&(e.reason.stack||e.reason.message)||e.reason)); });
+  setTimeout(function(){ if(!window.__ossReady) show('Il codice dell’app non si è caricato entro 8 secondi (probabile cache vecchia o file mancante in vendor/).'); },8000);
+  document.getElementById('errReset').onclick=function(){
+    var jobs=[];
+    if('serviceWorker' in navigator) jobs.push(navigator.serviceWorker.getRegistrations().then(function(rs){return Promise.all(rs.map(function(r){return r.unregister();}));}));
+    if(window.caches) jobs.push(caches.keys().then(function(ks){return Promise.all(ks.map(function(k){return caches.delete(k);}));}));
+    Promise.all(jobs).then(function(){ location.reload(); },function(){ location.reload(); });
+  };
+})();
+</script>
 <script type="importmap">
 {"imports":{"three":"./vendor/three.module.min.js","three/addons/":"./vendor/jsm/"}}
 </script>
 <script type="module">
 import * as THREE from 'three';
 {
+const VERSION = '2';
 const V3 = THREE.Vector3;
 const $ = s => document.querySelector(s);
 const view = $('#view'), canvas = $('#gl'), ov = $('#ov'), octx = ov.getContext('2d');
@@ -249,7 +270,8 @@ function selectNode(id, mir=false){ sel.node = id; sel.mir = !!mir; if(id!=null)
 function currentPart(){ let p = partById(sel.part); if(!p){ p = S.parts[0] || addPart(); sel.part = p.id; } return p; }
 
 /* ---------- three ---------- */
-const renderer = new THREE.WebGLRenderer({canvas, antialias:true});
+let renderer;
+try{ renderer = new THREE.WebGLRenderer({canvas, antialias:true}); }catch(err){ window.__ossFail && window.__ossFail('WebGL non disponibile: ' + err.message); throw err; }
 renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
 const scene = new THREE.Scene(); scene.background = new THREE.Color(0x1b1e24);
 scene.add(new THREE.HemisphereLight(0xffffff, 0x3a3f4c, 1.25));
@@ -859,7 +881,7 @@ function frame(){
   if(!needs) return; needs = false;
   updateCamera(); renderer.render(scene, act); drawOverlay();
   const vn = {persp:'3D', front:'Fronte', side:'Lato', top:'Sopra'}[cam.view];
-  $('#status').textContent = `${vn} · ${S.nodes.length} nodi · ${stats.polys} facce · ${stats.tris} triangoli` + (pencilMode() ? ' · Pencil' : '');
+  $('#status').textContent = `${vn} · ${S.nodes.length} nodi · ${stats.polys} facce · ${stats.tris} triangoli` + (pencilMode() ? ' · Pencil' : '') + ' · v' + VERSION;
 }
 
 // boot
@@ -867,9 +889,12 @@ const saved = LS.get('ossatura.project');
 if(saved){ try{ restore(saved); sel.part = S.parts[0]?.id ?? null; }catch(_){ loadExample(); } } else loadExample();
 for(const k of ['front','side']){ const src = LS.get('ossatura.ref.'+k); if(src) setRef(k, src); }
 layoutRefs(); resize(); frameAll(); updUndo(); setTool('draw'); frame();
+window.__ossReady = true;
+canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); hint('Contesto grafico perso, ripristino…'); });
+canvas.addEventListener('webglcontextrestored', () => { meshDirty = true; redraw(); });
 window.__oss = {get S(){return S;}, buildPart, NM, fileAction, setView};
 
-if('serviceWorker' in navigator && location.protocol==='https:' && !window.claude){ navigator.serviceWorker.register('sw.js').catch(()=>{}); }
+if('serviceWorker' in navigator && (location.protocol==='https:' || location.hostname==='localhost') && !window.claude){ navigator.serviceWorker.register('sw.js', {updateViaCache:'none'}).then(r => r.update()).catch(()=>{}); }
 }
 </script>
 </body>

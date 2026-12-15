@@ -1,5 +1,5 @@
 // Ossatura service worker — network-first, cache come riserva offline.
-const CACHE = 'ossatura-v2';
+const CACHE = 'ossatura-v3';
 const ASSETS = ['./', './index.html', './manifest.json', './vendor/three.module.min.js', './vendor/jsm/exporters/GLTFExporter.js',
   './icons/icon-180.png', './icons/icon-192.png', './icons/icon-512.png'];
 
